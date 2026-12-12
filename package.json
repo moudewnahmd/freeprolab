@@ -1,5 +1,6 @@
+
 {
-  "name": "y",
+  "name": "freeprolab",
   "type": "module",
   "version": "0.0.1",
   "engines": {
@@ -12,8 +13,10 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.1",
     "tailwindcss": "^4.3.5"
   }
 }
+
