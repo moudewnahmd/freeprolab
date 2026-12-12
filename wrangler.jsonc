@@ -1,8 +1,19 @@
+
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "freeprolab",
+  "main": "./dist/_worker.js/index.js",
   "compatibility_date": "2026-12-12",
-
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -11,3 +22,4 @@
     }
   ]
 }
+
