@@ -1,130 +1,159 @@
+-- ==========================================
+-- FreeProLab Initial Database Schema
+-- Security Focused Version
+-- ==========================================
+
+
 -- Categories
 CREATE TABLE IF NOT EXISTS categories (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  slug TEXT NOT NULL UNIQUE,
-  description TEXT,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    name TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
+
+    description TEXT,
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 
--- Software
+
+-- Software database
 CREATE TABLE IF NOT EXISTS software (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  slug TEXT NOT NULL UNIQUE,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-  logo_url TEXT,
-  cover_image_url TEXT,
+    name TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
 
-  official_url TEXT,
-  affiliate_url TEXT,
+    logo_url TEXT,
+    cover_image_url TEXT,
 
-  short_description TEXT,
-  description TEXT,
+    official_url TEXT,
+    affiliate_url TEXT,
 
-  category_id INTEGER,
+    short_description TEXT,
+    description TEXT,
 
-  pricing TEXT,
-  rating REAL,
+    category_id INTEGER,
 
-  is_featured INTEGER DEFAULT 0,
-  is_published INTEGER DEFAULT 0,
+    pricing TEXT,
+    rating REAL,
 
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    is_featured INTEGER DEFAULT 0,
+    is_published INTEGER DEFAULT 0,
 
-  FOREIGN KEY (category_id) REFERENCES categories(id)
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(category_id)
+    REFERENCES categories(id)
 );
+
 
 
 -- Articles
 CREATE TABLE IF NOT EXISTS articles (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-  type TEXT NOT NULL,
+    type TEXT NOT NULL,
 
-  software_id INTEGER,
+    software_id INTEGER,
 
-  title TEXT NOT NULL,
-  slug TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
 
-  excerpt TEXT,
-  content TEXT,
+    excerpt TEXT,
+    content TEXT,
 
-  cover_image_url TEXT,
+    cover_image_url TEXT,
 
-  seo_title TEXT,
-  meta_description TEXT,
+    seo_title TEXT,
+    meta_description TEXT,
 
-  is_published INTEGER DEFAULT 0,
+    is_published INTEGER DEFAULT 0,
 
-  published_at DATETIME,
+    published_at DATETIME,
 
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 
-  FOREIGN KEY (software_id) REFERENCES software(id)
+    FOREIGN KEY(software_id)
+    REFERENCES software(id)
 );
 
 
--- Media (images par URL)
+
+-- Media
 CREATE TABLE IF NOT EXISTS media (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-  url TEXT NOT NULL,
-  alt TEXT,
+    url TEXT NOT NULL,
+    alt TEXT,
 
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 
--- Admin user
-CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-  email TEXT NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,
-
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-
-
--- Site settings
+-- Global website settings
 CREATE TABLE IF NOT EXISTS settings (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-  site_name TEXT,
-  logo_url TEXT,
-  description TEXT,
+    site_name TEXT,
+    logo_url TEXT,
 
-  adsense_id TEXT,
-  analytics_id TEXT,
+    description TEXT,
 
-  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    adsense_id TEXT,
+    analytics_id TEXT,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 
--- SEO redirects
-CREATE TABLE IF NOT EXISTS redirects (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-  old_url TEXT NOT NULL UNIQUE,
-  new_url TEXT NOT NULL,
+-- Secure admin sessions
+CREATE TABLE IF NOT EXISTS sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-  status_code INTEGER DEFAULT 301,
+    token_hash TEXT NOT NULL UNIQUE,
 
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    expires_at DATETIME NOT NULL,
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
 
--- Indexes SEO / performance
+
+-- Admin activity logs
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    action TEXT NOT NULL,
+
+    ip_address TEXT,
+
+    user_agent TEXT,
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
+-- Performance indexes
 
 CREATE INDEX IF NOT EXISTS idx_articles_slug
 ON articles(slug);
 
+
 CREATE INDEX IF NOT EXISTS idx_articles_type
 ON articles(type);
 
+
 CREATE INDEX IF NOT EXISTS idx_software_slug
 ON software(slug);
+
+
+CREATE INDEX IF NOT EXISTS idx_sessions_token
+ON sessions(token_hash);
