@@ -1,5 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "freeprolab",
-  "compatibility_date": "2026-12-12"
+  "compatibility_date": "2026-12-12",
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "freeprolab-db",
+      "database_id": "a2810842-92df-4380-9e77-8abb174e5c1f"
+    }
+  ]
 }
