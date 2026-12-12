@@ -1,11 +1,115 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
 <Layout>
-	<Welcome />
+	<main>
+		<header class="header">
+			<div class="logo">
+				FreeProLab
+			</div>
+
+			<nav>
+				<a href="/">Home</a>
+				<a href="/categories">Categories</a>
+				<a href="/deals">Pro Deals</a>
+				<a href="/compare">Compare</a>
+				<a href="/top-rated">Top Rated</a>
+				<a href="/alternatives">Alternatives</a>
+				<a href="/news">News</a>
+			</nav>
+		</header>
+
+		<section class="hero">
+			<h1>
+				Discover Official Premium Deals,
+				<br />
+				Free Alternatives & Discounts
+			</h1>
+
+			<p>
+				Find the best premium tools, official offers,
+				free alternatives and exclusive discounts.
+			</p>
+
+			<button>
+				Explore Deals
+			</button>
+		</section>
+
+		<section class="cards">
+			<div class="card">
+				<h2>Premium Deals</h2>
+				<p>Discover official discounts and special offers.</p>
+			</div>
+
+			<div class="card">
+				<h2>Free Alternatives</h2>
+				<p>Find powerful free tools instead of expensive software.</p>
+			</div>
+
+			<div class="card">
+				<h2>Compare Tools</h2>
+				<p>Compare features, prices and solutions.</p>
+			</div>
+		</section>
+	</main>
 </Layout>
+
+<style>
+	.header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 30px;
+	}
+
+	.logo {
+		font-size: 24px;
+		font-weight: bold;
+	}
+
+	nav {
+		display: flex;
+		gap: 20px;
+	}
+
+	nav a {
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.hero {
+		text-align: center;
+		padding: 80px 20px;
+	}
+
+	.hero h1 {
+		font-size: 48px;
+	}
+
+	.hero p {
+		font-size: 20px;
+		margin: 20px;
+	}
+
+	button {
+		padding: 14px 28px;
+		border-radius: 8px;
+		border: none;
+		cursor: pointer;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 20px;
+		padding: 40px;
+	}
+
+	.card {
+		padding: 25px;
+		border-radius: 12px;
+		border: 1px solid #ddd;
+	}
+</style>
