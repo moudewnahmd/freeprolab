@@ -1,115 +1,125 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout>
-	<main>
-		<header class="header">
-			<div class="logo">
-				FreeProLab
-			</div>
+  <main class="min-h-screen bg-white text-gray-900">
 
-			<nav>
-				<a href="/">Home</a>
-				<a href="/categories">Categories</a>
-				<a href="/deals">Pro Deals</a>
-				<a href="/compare">Compare</a>
-				<a href="/top-rated">Top Rated</a>
-				<a href="/alternatives">Alternatives</a>
-				<a href="/news">News</a>
-			</nav>
-		</header>
+    <!-- Header -->
+    <header class="sticky top-0 z-50 border-b border-gray-200 bg-white/90 backdrop-blur">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
 
-		<section class="hero">
-			<h1>
-				Discover Official Premium Deals,
-				<br />
-				Free Alternatives & Discounts
-			</h1>
+        <a href="/" class="text-2xl font-black tracking-tight">
+          FreeProLab
+        </a>
 
-			<p>
-				Find the best premium tools, official offers,
-				free alternatives and exclusive discounts.
-			</p>
+        <nav class="hidden items-center gap-8 text-sm font-medium lg:flex">
+          <a href="/" class="hover:text-blue-600 transition">Home</a>
+          <a href="/categories" class="hover:text-blue-600 transition">Categories</a>
+          <a href="/deals" class="hover:text-blue-600 transition">Pro Deals</a>
+          <a href="/compare" class="hover:text-blue-600 transition">Compare</a>
+          <a href="/top-rated" class="hover:text-blue-600 transition">Top Rated</a>
+          <a href="/alternatives" class="hover:text-blue-600 transition">Alternatives</a>
+          <a href="/news" class="hover:text-blue-600 transition">News</a>
+        </nav>
 
-			<button>
-				Explore Deals
-			</button>
-		</section>
+        <a
+          href="/deals"
+          class="rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800"
+        >
+          Explore Deals
+        </a>
 
-		<section class="cards">
-			<div class="card">
-				<h2>Premium Deals</h2>
-				<p>Discover official discounts and special offers.</p>
-			</div>
+      </div>
+    </header>
 
-			<div class="card">
-				<h2>Free Alternatives</h2>
-				<p>Find powerful free tools instead of expensive software.</p>
-			</div>
+    <!-- Hero -->
+    <section class="mx-auto max-w-7xl px-6 py-28 text-center">
 
-			<div class="card">
-				<h2>Compare Tools</h2>
-				<p>Compare features, prices and solutions.</p>
-			</div>
-		</section>
-	</main>
+      <span class="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+        Trusted Software Deals
+      </span>
+
+      <h1 class="mx-auto mt-8 max-w-5xl text-5xl font-black leading-tight md:text-7xl">
+        Discover Official
+        <span class="text-blue-600">Premium Deals</span>,
+        <br />
+        Free Alternatives &
+        Discounts
+      </h1>
+
+      <p class="mx-auto mt-8 max-w-3xl text-xl leading-9 text-gray-600">
+        Find the best software deals, compare premium tools,
+        discover powerful free alternatives and save money with verified offers.
+      </p>
+
+      <div class="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+
+        <a
+          href="/deals"
+          class="rounded-xl bg-black px-8 py-4 font-semibold text-white transition hover:bg-gray-800"
+        >
+          Explore Deals
+        </a>
+
+        <a
+          href="/alternatives"
+          class="rounded-xl border border-gray-300 px-8 py-4 font-semibold hover:bg-gray-100 transition"
+        >
+          Free Alternatives
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- Cards -->
+
+    <section class="mx-auto grid max-w-7xl gap-8 px-6 pb-24 md:grid-cols-3">
+
+      <article class="rounded-2xl border border-gray-200 p-8 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+
+        <div class="mb-4 text-4xl">🔥</div>
+
+        <h2 class="mb-3 text-2xl font-bold">
+          Premium Deals
+        </h2>
+
+        <p class="text-gray-600">
+          Official discounts on the best premium software and online services.
+        </p>
+
+      </article>
+
+      <article class="rounded-2xl border border-gray-200 p-8 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+
+        <div class="mb-4 text-4xl">💎</div>
+
+        <h2 class="mb-3 text-2xl font-bold">
+          Free Alternatives
+        </h2>
+
+        <p class="text-gray-600">
+          Discover high-quality free tools that can replace expensive software.
+        </p>
+
+      </article>
+
+      <article class="rounded-2xl border border-gray-200 p-8 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+
+        <div class="mb-4 text-4xl">⚖️</div>
+
+        <h2 class="mb-3 text-2xl font-bold">
+          Compare Software
+        </h2>
+
+        <p class="text-gray-600">
+          Compare pricing, features, pros and cons before making your decision.
+        </p>
+
+      </article>
+
+    </section>
+
+  </main>
 </Layout>
-
-<style>
-	.header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 30px;
-	}
-
-	.logo {
-		font-size: 24px;
-		font-weight: bold;
-	}
-
-	nav {
-		display: flex;
-		gap: 20px;
-	}
-
-	nav a {
-		text-decoration: none;
-		color: inherit;
-	}
-
-	.hero {
-		text-align: center;
-		padding: 80px 20px;
-	}
-
-	.hero h1 {
-		font-size: 48px;
-	}
-
-	.hero p {
-		font-size: 20px;
-		margin: 20px;
-	}
-
-	button {
-		padding: 14px 28px;
-		border-radius: 8px;
-		border: none;
-		cursor: pointer;
-	}
-
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 20px;
-		padding: 40px;
-	}
-
-	.card {
-		padding: 25px;
-		border-radius: 12px;
-		border: 1px solid #ddd;
-	}
-</style>
