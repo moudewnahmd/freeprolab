@@ -60,7 +60,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       headers: {
         'Location': '/deboo',
         'Set-Cookie':
-          `admin_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/deboo; Max-Age=604800`
+          `admin_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800
       }
     });
 
