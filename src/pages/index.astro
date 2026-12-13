@@ -1,61 +1,344 @@
 
 ---
-const sections = [
-  {
-    title: 'Software',
-    description: 'Manage software tools and their information.',
-    url: '/deboo/software',
-  },
-  {
-    title: 'Articles',
-    description: 'Create, edit and publish articles.',
-    url: '/deboo/articles',
-  },
-  {
-    title: 'Settings',
-    description: 'Manage your website settings.',
-    url: '/deboo/settings',
-  },
+import '../styles/global.css';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+type Software = {
+  id: number;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  short_description: string | null;
+  pricing: string | null;
+  is_featured: number;
+};
+
+type Article = {
+  id: number;
+  type: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  cover_image_url: string | null;
+  published_at: string | null;
+};
+
+const defaults = {
+  hero_title: 'Find the Best Tools for Your Needs',
+  hero_description: 'Discover premium tools, free alternatives and the best websites.',
+  search_placeholder: 'Search software, tools and alternatives...',
+  show_get_pro: true,
+  show_alternatives: true,
+  show_compare: true,
+  show_best_sites: true,
+  show_guides: true,
+  show_news: true,
+};
+
+let config = { ...defaults };
+let software: Software[] = [];
+let articles: Article[] = [];
+
+try {
+  const home = await env.DB.prepare(
+    "SELECT config_json FROM homepage_sections WHERE section_key = 'home' AND is_enabled = 1"
+  ).first<{ config_json: string }>();
+
+  if (home?.config_json) {
+    config = { ...defaults, ...JSON.parse(home.config_json) };
+  }
+
+  const softwareResult = await env.DB.prepare(
+    'SELECT id, name, slug, logo_url, short_description, pricing, is_featured FROM software WHERE is_published = 1 ORDER BY is_featured DESC, name ASC LIMIT 12'
+  ).all();
+
+  software = (softwareResult.results ?? []) as Software[];
+
+  const articlesResult = await env.DB.prepare(
+    'SELECT id, type, title, slug, excerpt, cover_image_url, published_at FROM articles WHERE is_published = 1 ORDER BY published_at DESC LIMIT 30'
+  ).all();
+
+  articles = (articlesResult.results ?? []) as Article[];
+} catch (error) {
+  console.error('Homepage loading error:', error);
+}
+
+const articleSections = [
+  { key: 'alternatives', title: 'Free Alternatives', description: 'Discover powerful free alternatives to popular premium tools.' },
+  { key: 'compare', title: 'Compare Tools', description: 'Compare software and find the right solution.' },
+  { key: 'best-sites', title: 'Best Sites', description: 'Explore useful websites selected for you.' },
+  { key: 'guides', title: 'Guides & Tutorials', description: 'Learn how to get more from your favorite tools.' },
+  { key: 'news', title: 'Latest News', description: 'Discover the latest updates and technology news.' },
 ];
+
+const getProArticles = articles.filter((article) => article.type === 'get-pro');
+const getArticles = (type: string) => articles.filter((article) => article.type === type).slice(0, 4);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Admin Dashboard | FreeProLab</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Discover the best software tools, free alternatives, comparisons, useful websites and practical guides with FreeProLab." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://freeprolab.moudewnahmd.workers.dev/" />
+    <title>FreeProLab - Discover the Best Software and Free Tools</title>
   </head>
 
-  <body class="min-h-screen bg-gray-950 text-white">
-    <main class="mx-auto max-w-6xl px-6 py-12">
-      <header class="mb-12">
-        <p class="mb-2 text-sm font-semibold text-blue-400">
-          FREEPROLAB ADMIN
-        </p>
-        <h1 class="text-3xl font-bold">Dashboard</h1>
-        <p class="mt-2 text-gray-400">
-          Manage your website from one place.
-        </p>
-      </header>
+  <body class="min-h-screen bg-slate-950 text-white">
+    <header class="border-b border-white/10 bg-slate-950">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
+        <a href="/" class="flex items-center gap-3">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-xl font-black">F</span>
+          <span class="text-xl font-bold tracking-tight">FreeProLab</span>
+        </a>
 
-      <section class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {sections.map((section) => (
-          <a
-            href={section.url}
-            class="rounded-xl border border-gray-800 bg-gray-900 p-6 transition hover:border-blue-500"
-          >
-            <h2 class="text-xl font-semibold">{section.title}</h2>
-            <p class="mt-3 text-sm text-gray-400">
-              {section.description}
-            </p>
-            <span class="mt-6 inline-block text-sm font-medium text-blue-400">
-              Open section →
-            </span>
-          </a>
-        ))}
+        <nav class="hidden items-center gap-6 text-sm text-slate-300 md:flex">
+          <a href="/" class="text-blue-400">Home</a>
+          <a href="/get-pro" class="transition hover:text-white">Get Pro</a>
+          <a href="/alternatives" class="transition hover:text-white">Alternatives</a>
+          <a href="/compare" class="transition hover:text-white">Compare</a>
+          <a href="/best-sites" class="transition hover:text-white">Best Sites</a>
+          <a href="/guides" class="transition hover:text-white">Guides</a>
+          <a href="/news" class="transition hover:text-white">News</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="relative overflow-hidden border-b border-white/10">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-slate-950 to-violet-600/10"></div>
+
+        <div class="relative mx-auto max-w-5xl px-5 py-24 text-center sm:py-32">
+          <span class="inline-flex rounded-full border border-blue-400/20 bg-blue-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-blue-300">
+            Discover smarter tools
+          </span>
+
+          <h1 class="mx-auto mt-7 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-6xl">
+            {config.hero_title}
+          </h1>
+
+          <p class="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-400 sm:text-lg">
+            {config.hero_description}
+          </p>
+
+          <div class="mx-auto mt-10 max-w-2xl">
+            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900 p-2 shadow-2xl shadow-blue-950/30">
+              <span class="pl-3 text-xl text-slate-500">⌕</span>
+              <input
+                id="site-search"
+                type="search"
+                placeholder={config.search_placeholder}
+                class="min-w-0 flex-1 bg-transparent py-3 text-sm text-white outline-none placeholder:text-slate-500"
+              />
+              <button id="search-button" class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold transition hover:bg-blue-500">
+                Search
+              </button>
+            </div>
+            <p class="mt-3 text-xs text-slate-500">Search software and published articles.</p>
+          </div>
+
+          <div class="mt-10 flex flex-wrap justify-center gap-3 text-sm">
+            <a href="/get-pro" class="rounded-xl bg-blue-600 px-5 py-3 font-semibold transition hover:bg-blue-500">Explore Get Pro</a>
+            <a href="/alternatives" class="rounded-xl border border-white/15 bg-white/5 px-5 py-3 font-semibold transition hover:bg-white/10">Find Free Alternatives</a>
+          </div>
+        </div>
       </section>
+
+      <section id="search-results" class="mx-auto hidden max-w-7xl px-5 py-12">
+        <h2 class="mb-5 text-2xl font-bold">Search results</h2>
+        <div id="search-results-list" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <p id="no-results" class="hidden text-slate-400">No results found. Try another search.</p>
+      </section>
+
+      {#if config.show_get_pro}
+        <section class="mx-auto max-w-7xl px-5 py-16">
+          <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="text-sm font-semibold uppercase tracking-wider text-blue-400">Premium tools</p>
+              <h2 class="mt-2 text-3xl font-bold">Get Pro</h2>
+              <p class="mt-2 text-slate-400">Explore popular software and discover premium options.</p>
+            </div>
+            <a href="/get-pro" class="text-sm font-semibold text-blue-400 hover:text-blue-300">Explore all tools →</a>
+          </div>
+
+          <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {software.slice(0, 8).map((item) => (
+              <article class="search-item rounded-2xl border border-white/10 bg-slate-900 p-5 transition hover:-translate-y-1 hover:border-blue-500/40" data-search={`${item.name} ${item.short_description ?? ''}`}>
+                <div class="flex items-center gap-3">
+                  {item.logo_url ? (
+                    <img src={item.logo_url} alt={item.name} loading="lazy" class="h-12 w-12 rounded-xl bg-white/5 object-contain p-1" />
+                  ) : (
+                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/15 text-xl font-bold text-blue-300">{item.name.charAt(0)}</div>
+                  )}
+                  <div>
+                    <h3 class="font-bold">{item.name}</h3>
+                    <p class="text-xs text-slate-500">{item.pricing || 'Software tool'}</p>
+                  </div>
+                </div>
+                <p class="mt-4 min-h-12 text-sm leading-6 text-slate-400">{item.short_description || 'Discover this software and its features.'}</p>
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <a href={`/get-pro/${item.slug}-free`} class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold hover:bg-blue-500">Get Pro</a>
+                  <a href={`/alternatives/${item.slug}`} class="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/5">Free Similar</a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      {/if}
+
+      {#if config.show_alternatives}
+        <section class="border-y border-white/10 bg-slate-900/40">
+          <div class="mx-auto max-w-7xl px-5 py-16">
+            <div class="mb-8 flex items-end justify-between gap-4">
+              <div>
+                <p class="text-sm font-semibold uppercase tracking-wider text-emerald-400">Save money</p>
+                <h2 class="mt-2 text-3xl font-bold">Free Alternatives</h2>
+                <p class="mt-2 text-slate-400">Find free alternatives to the tools you already know.</p>
+              </div>
+              <a href="/alternatives" class="text-sm font-semibold text-emerald-400">View all →</a>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {getArticles('alternatives').map((article) => (
+                <a href={`/alternatives/${article.slug}`} class="search-item rounded-2xl border border-white/10 bg-slate-900 p-5 transition hover:border-emerald-400/40" data-search={`${article.title} ${article.excerpt ?? ''}`}>
+                  <h3 class="font-bold">{article.title}</h3>
+                  <p class="mt-3 text-sm leading-6 text-slate-400">{article.excerpt || 'Discover this alternative.'}</p>
+                  <span class="mt-5 inline-block text-sm font-semibold text-emerald-400">Read more →</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      {/if}
+
+      {#if config.show_compare}
+        <section class="mx-auto max-w-7xl px-5 py-16">
+          <div class="mb-8 flex items-end justify-between gap-4">
+            <div>
+              <p class="text-sm font-semibold uppercase tracking-wider text-violet-400">Make the right choice</p>
+              <h2 class="mt-2 text-3xl font-bold">Compare Tools</h2>
+              <p class="mt-2 text-slate-400">Understand the differences before choosing your next tool.</p>
+            </div>
+            <a href="/compare" class="text-sm font-semibold text-violet-400">View all →</a>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {getArticles('compare').map((article) => (
+              <a href={`/compare/${article.slug}`} class="search-item rounded-2xl border border-white/10 bg-slate-900 p-5 hover:border-violet-400/40" data-search={`${article.title} ${article.excerpt ?? ''}`}>
+                <h3 class="font-bold">{article.title}</h3>
+                <p class="mt-3 text-sm leading-6 text-slate-400">{article.excerpt || 'Read this comparison.'}</p>
+                <span class="mt-5 inline-block text-sm font-semibold text-violet-400">Compare →</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      {/if}
+
+      {#if config.show_best_sites}
+        <section class="border-y border-white/10 bg-slate-900/40">
+          <div class="mx-auto max-w-7xl px-5 py-16">
+            <h2 class="text-3xl font-bold">Best Sites</h2>
+            <p class="mt-2 text-slate-400">Discover useful websites and online resources.</p>
+            <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {getArticles('best-sites').map((article) => (
+                <a href={`/best-sites/${article.slug}`} class="search-item rounded-2xl border border-white/10 bg-slate-900 p-5 hover:border-blue-400/40" data-search={`${article.title} ${article.excerpt ?? ''}`}>
+                  <h3 class="font-bold">{article.title}</h3>
+                  <p class="mt-3 text-sm leading-6 text-slate-400">{article.excerpt || 'Explore this website.'}</p>
+                  <span class="mt-5 inline-block text-sm font-semibold text-blue-400">Discover →</span>
+                </a>
+              ))}
+            </div>
+            <a href="/best-sites" class="mt-6 inline-block text-sm font-semibold text-blue-400">Explore all best sites →</a>
+          </div>
+        </section>
+      {/if}
+
+      {#if config.show_guides}
+        <section class="mx-auto max-w-7xl px-5 py-16">
+          <h2 class="text-3xl font-bold">Guides & Tutorials</h2>
+          <p class="mt-2 text-slate-400">Practical guides to help you use software more effectively.</p>
+          <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {getArticles('guides').map((article) => (
+              <a href={`/guides/${article.slug}`} class="search-item rounded-2xl border border-white/10 bg-slate-900 p-5 hover:border-blue-400/40" data-search={`${article.title} ${article.excerpt ?? ''}`}>
+                <h3 class="font-bold">{article.title}</h3>
+                <p class="mt-3 text-sm leading-6 text-slate-400">{article.excerpt || 'Read this practical guide.'}</p>
+                <span class="mt-5 inline-block text-sm font-semibold text-blue-400">Read guide →</span>
+              </a>
+            ))}
+          </div>
+          <a href="/guides" class="mt-6 inline-block text-sm font-semibold text-blue-400">Explore all guides →</a>
+        </section>
+      {/if}
+
+      {#if config.show_news}
+        <section class="border-y border-white/10 bg-slate-900/40">
+          <div class="mx-auto max-w-7xl px-5 py-16">
+            <h2 class="text-3xl font-bold">Latest News</h2>
+            <p class="mt-2 text-slate-400">Stay up to date with software and technology news.</p>
+            <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {getArticles('news').map((article) => (
+                <a href={`/news/${article.slug}`} class="search-item overflow-hidden rounded-2xl border border-white/10 bg-slate-900 transition hover:border-blue-400/40" data-search={`${article.title} ${article.excerpt ?? ''}`}>
+                  {article.cover_image_url && <img src={article.cover_image_url} alt={article.title} loading="lazy" class="h-44 w-full object-cover" />}
+                  <div class="p-5">
+                    <h3 class="font-bold">{article.title}</h3>
+                    <p class="mt-3 text-sm leading-6 text-slate-400">{article.excerpt || 'Read the latest news.'}</p>
+                    <span class="mt-5 inline-block text-sm font-semibold text-blue-400">Read news →</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+            <a href="/news" class="mt-6 inline-block text-sm font-semibold text-blue-400">Explore all news →</a>
+          </div>
+        </section>
+      {/if}
     </main>
+
+    <footer class="border-t border-white/10 bg-slate-950">
+      <div class="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-5 py-8 text-sm text-slate-500 sm:flex-row">
+        <p>© {new Date().getFullYear()} FreeProLab. All rights reserved.</p>
+        <p>Discover tools. Compare options. Work smarter.</p>
+      </div>
+    </footer>
+
+    <script>
+      const searchInput = document.querySelector<HTMLInputElement>('#site-search');
+      const searchButton = document.querySelector<HTMLButtonElement>('#search-button');
+      const resultsSection = document.querySelector<HTMLElement>('#search-results');
+      const resultsList = document.querySelector<HTMLElement>('#search-results-list');
+      const noResults = document.querySelector<HTMLElement>('#no-results');
+
+      function runSearch() {
+        if (!searchInput || !resultsSection || !resultsList || !noResults) return;
+
+        const query = searchInput.value.trim().toLowerCase();
+        if (!query) {
+          resultsSection.classList.add('hidden');
+          return;
+        }
+
+        const matches = Array.from(document.querySelectorAll<HTMLElement>('.search-item'))
+          .filter((item) => (item.dataset.search || '').toLowerCase().includes(query));
+
+        resultsList.innerHTML = '';
+
+        matches.forEach((item) => {
+          const link = item.querySelector<HTMLAnchorElement>('a') || item.closest<HTMLAnchorElement>('a');
+          const card = item.tagName === 'A' ? item : item.cloneNode(true) as HTMLElement;
+          const clone = card.cloneNode(true) as HTMLElement;
+          resultsList.appendChild(clone);
+        });
+
+        noResults.classList.toggle('hidden', matches.length > 0);
+        resultsSection.classList.remove('hidden');
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      searchButton?.addEventListener('click', runSearch);
+      searchInput?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') runSearch();
+      });
+    </script>
   </body>
 </html>
-
