@@ -1,6 +1,7 @@
 
 ---
-
+import '../../../styles/global.css';
+  import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
