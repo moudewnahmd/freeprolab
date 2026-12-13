@@ -49,7 +49,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     await env.DB.prepare(`
       INSERT INTO sessions (token_hash, expires_at)
-      VALUES (?, datetime('now', '+7 days'))
+      VALUES (?, datetime('now', '+5 hours'))
     `).bind(tokenHash).run();
 
     return new Response(null, {
