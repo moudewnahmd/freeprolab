@@ -33,6 +33,7 @@ let article: Article | null = null;
 let software: Software | null = null;
 
 if (slug) {
+  // 1. Search using the exact article slug.
   article = await env.DB.prepare(`
     SELECT
       id, title, slug, excerpt, content,
@@ -44,6 +45,32 @@ if (slug) {
       AND is_published = 1
     LIMIT 1
   `).bind(slug).first<Article>();
+
+  // 2. If not found, search using the related software slug.
+  if (!article) {
+    const softwareSlug = slug.replace(/-free$/, '');
+
+    article = await env.DB.prepare(`
+      SELECT
+        a.id,
+        a.title,
+        a.slug,
+        a.excerpt,
+        a.content,
+        a.cover_image_url,
+        a.seo_title,
+        a.meta_description,
+        a.published_at,
+        a.software_id
+      FROM articles a
+      INNER JOIN software s ON s.id = a.software_id
+      WHERE s.slug = ?
+        AND a.type = 'get-pro'
+        AND a.is_published = 1
+      ORDER BY a.published_at DESC, a.id DESC
+      LIMIT 1
+    `).bind(softwareSlug).first<Article>();
+  }
 }
 
 if (article?.software_id) {
