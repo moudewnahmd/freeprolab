@@ -1,6 +1,7 @@
 
 ---
 import Layout from '../layouts/Layout.astro';
+import SoftwareCard from '../components/SoftwareCard.astro';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
@@ -13,7 +14,10 @@ type Software = {
   cover_image_url: string | null;
   short_description: string | null;
   pricing: string | null;
+  rating: number | null;
   is_featured: number;
+  category_id: number | null;
+  category_name: string | null;
 };
 
 type Article = {
@@ -51,16 +55,27 @@ try {
     config = { ...defaults, ...JSON.parse(home.config_json) };
   }
 
-  const softwareResult = await env.DB.prepare(
-    `SELECT id, name, slug, logo_url, cover_image_url,
-            short_description, pricing, is_featured
-     FROM software
-     WHERE is_published = 1
-     ORDER BY is_featured DESC, name ASC
-     LIMIT 12`
-  ).all();
+ const softwareResult = await env.DB.prepare(
+  `SELECT
+      s.id,
+      s.name,
+      s.slug,
+      s.logo_url,
+      s.cover_image_url,
+      s.short_description,
+      s.pricing,
+      s.rating,
+      s.is_featured,
+      s.category_id,
+      c.name AS category_name
+   FROM software s
+   LEFT JOIN categories c ON c.id = s.category_id
+   WHERE s.is_published = 1
+   ORDER BY s.is_featured DESC, s.name ASC
+   LIMIT 12`
+).all<Software>();
 
-  software = (softwareResult.results ?? []) as Software[];
+software = softwareResult.results ?? [];
 
   const articlesResult = await env.DB.prepare(
     `SELECT id, type, title, slug, excerpt, cover_image_url, published_at
@@ -145,43 +160,10 @@ const getArticles = (type: string) =>
       </div>
 
       <div class="content-grid software-grid">
-        {software.slice(0, 8).map((item) => (
-          <article
-            class="content-card search-item"
-            data-search={`${item.name} ${item.short_description ?? ''}`}
-          >
-            <div class="software-heading">
-              <div class:list={[
-                'software-visual',
-                {
-                  'has-cover': !!item.cover_image_url,
-                  'has-logo': !!item.logo_url
-                }
-              ]}>
-                {item.cover_image_url && (
-                  <img
-                    src={item.cover_image_url}
-                    alt=""
-                    loading="lazy"
-                    class="software-cover"
-                  />
-                )}
-
-                {item.logo_url && (
-                  <img
-                    src={item.logo_url}
-                    alt={`${item.name} logo`}
-                    loading="lazy"
-                    class="software-logo-overlay"
-                  />
-                )}
-
-                {!item.cover_image_url && !item.logo_url && (
-                  <div class="software-placeholder">
-                    {item.name.charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
+  {software.slice(0, 8).map((item) => (
+    <SoftwareCard {...item} />
+  ))}
+</div>
 
               <div class="software-heading-info">
                 <h3>{item.name}</h3>
