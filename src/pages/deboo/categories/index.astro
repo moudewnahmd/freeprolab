@@ -1,1 +1,591 @@
 
+---
+import '../../../styles/global.css';
+
+export const prerender = false;
+
+const navigation = [
+  { label: 'Dashboard', href: '/deboo', icon: '⌂' },
+  { label: 'Software', href: '/deboo/software', icon: '▦' },
+  { label: 'Categories', href: '/deboo/categories', icon: '◈' },
+  { label: 'Articles', href: '/deboo/articles', icon: '▤' },
+  { label: 'Settings', href: '/deboo/settings', icon: '⚙' },
+];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Categories | FreeProLab Admin</title>
+  </head>
+
+  <body class="min-h-screen bg-slate-950 text-slate-100">
+    <div class="min-h-screen lg:flex">
+
+      <!-- Sidebar -->
+      <aside class="w-full border-b border-white/10 bg-slate-900 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-b-0 lg:border-r">
+        <div class="flex items-center gap-3 border-b border-white/10 px-6 py-6">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-lg font-black shadow-lg shadow-blue-500/20">
+            F
+          </div>
+          <div>
+            <div class="text-lg font-bold tracking-tight">FreeProLab</div>
+            <div class="text-xs text-slate-400">Administration</div>
+          </div>
+        </div>
+
+        <div class="px-4 py-5">
+          <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+            Workspace
+          </p>
+
+          <nav class="space-y-1">
+            {navigation.map((item) => (
+              <a
+                href={item.href}
+                class={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
+                  item.href === '/deboo/categories'
+                    ? 'bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/20'
+                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                }`}
+              >
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-base">
+                  {item.icon}
+                </span>
+                {item.label}
+                {item.href === '/deboo/categories' && (
+                  <span class="ml-auto h-2 w-2 rounded-full bg-blue-400"></span>
+                )}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        <div class="mt-auto hidden p-4 lg:block">
+          <div class="rounded-2xl border border-blue-400/15 bg-gradient-to-br from-blue-500/10 to-violet-500/10 p-4">
+            <div class="mb-2 text-sm font-semibold text-white">FreeProLab CMS</div>
+            <p class="text-xs leading-5 text-slate-400">
+              Manage your software directory and editorial content.
+            </p>
+            <a href="/" target="_blank" class="mt-3 inline-block text-xs font-semibold text-blue-300 hover:text-blue-200">
+              View website ↗
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="min-w-0 flex-1 lg:ml-64">
+        <header class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-slate-950/80 px-5 py-4 sm:px-8">
+          <div>
+            <div class="text-xs text-slate-500">Workspace / Categories</div>
+            <div class="mt-1 text-sm font-semibold text-slate-200">Category management</div>
+          </div>
+          <a href="/" target="_blank" class="rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/5">
+            View website ↗
+          </a>
+        </header>
+
+        <div class="mx-auto max-w-7xl space-y-7 p-5 sm:p-8">
+
+          <!-- Page heading -->
+          <section class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-400/10 px-3 py-1 text-xs font-medium text-violet-300">
+                <span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span>
+                Content organization
+              </div>
+              <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                Categories
+              </h1>
+              <p class="mt-2 max-w-xl text-sm leading-6 text-slate-400">
+                Organize your software directory into clear categories to help visitors discover the right tools.
+              </p>
+            </div>
+
+            <button
+              id="addCategory"
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:-translate-y-0.5 hover:shadow-blue-500/30"
+            >
+              <span class="text-lg">+</span>
+              Add category
+            </button>
+          </section>
+
+          <!-- Stats -->
+          <section class="grid gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-slate-400">Total categories</span>
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-lg text-blue-300">◈</span>
+              </div>
+              <div id="totalCategories" class="mt-4 text-3xl font-bold text-white">—</div>
+              <div class="mt-1 text-xs text-slate-500">Categories in your directory</div>
+            </div>
+
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-slate-400">Assigned software</span>
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-lg text-emerald-300">▦</span>
+              </div>
+              <div id="totalSoftware" class="mt-4 text-3xl font-bold text-white">—</div>
+              <div class="mt-1 text-xs text-slate-500">Software assigned to categories</div>
+            </div>
+
+            <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-slate-400">Unused categories</span>
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-lg text-amber-300">⌁</span>
+              </div>
+              <div id="unusedCategories" class="mt-4 text-3xl font-bold text-white">—</div>
+              <div class="mt-1 text-xs text-slate-500">Categories without software</div>
+            </div>
+          </section>
+
+          <!-- Table -->
+          <section class="overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-xl shadow-black/10">
+            <div class="flex flex-col gap-4 border-b border-white/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 class="font-semibold text-white">All categories</h2>
+                <p class="mt-1 text-xs text-slate-400">Manage names, descriptions and category usage.</p>
+              </div>
+
+              <div class="relative w-full sm:max-w-xs">
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">⌕</span>
+                <input
+                  id="searchCategories"
+                  type="search"
+                  placeholder="Search categories..."
+                  class="w-full rounded-xl border border-white/10 bg-slate-950 py-2.5 pl-9 pr-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-blue-400/50 focus:ring-2 focus:ring-blue-400/10"
+                />
+              </div>
+            </div>
+
+            <div id="notice" class="hidden mx-5 mt-5 rounded-xl border px-4 py-3 text-sm"></div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[650px] text-left">
+                <thead class="bg-slate-950/70 text-xs uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-5 py-4 font-semibold">Category</th>
+                    <th class="px-5 py-4 font-semibold">Slug</th>
+                    <th class="px-5 py-4 font-semibold">Software</th>
+                    <th class="px-5 py-4 font-semibold">Description</th>
+                    <th class="px-5 py-4 text-right font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="categoryRows" class="divide-y divide-white/5">
+                  <tr>
+                    <td colspan="5" class="px-5 py-12 text-center text-sm text-slate-500">
+                      Loading categories...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-4">
+              <p id="resultCount" class="text-xs text-slate-500">Loading...</p>
+              <button id="refreshCategories" class="rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/5">
+                ↻ Refresh
+              </button>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- Add/Edit modal -->
+    <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+      <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-2xl shadow-black/40">
+        <div class="flex items-center justify-between border-b border-white/10 px-6 py-5">
+          <div>
+            <h2 id="modalTitle" class="text-lg font-bold text-white">Add category</h2>
+            <p class="mt-1 text-xs text-slate-400">Enter the category information below.</p>
+          </div>
+          <button id="closeModal" type="button" class="rounded-lg px-3 py-2 text-xl text-slate-400 hover:bg-white/5 hover:text-white" aria-label="Close">
+            ×
+          </button>
+        </div>
+
+        <form id="categoryForm" class="space-y-5 p-6">
+          <input id="categoryId" type="hidden" />
+
+          <div>
+            <label for="categoryName" class="mb-2 block text-sm font-medium text-slate-300">
+              Category name <span class="text-rose-400">*</span>
+            </label>
+            <input
+              id="categoryName"
+              type="text"
+              maxlength="120"
+              required
+              placeholder="e.g. Graphic Design"
+              class="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-blue-400/50 focus:ring-2 focus:ring-blue-400/10"
+            />
+          </div>
+
+          <div>
+            <label for="categoryDescription" class="mb-2 block text-sm font-medium text-slate-300">
+              Description <span class="text-slate-500">(optional)</span>
+            </label>
+            <textarea
+              id="categoryDescription"
+              rows="4"
+              maxlength="500"
+              placeholder="Describe the tools in this category..."
+              class="w-full resize-y rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-blue-400/50 focus:ring-2 focus:ring-blue-400/10"
+            ></textarea>
+            <p class="mt-2 text-xs text-slate-500">Maximum 500 characters.</p>
+          </div>
+
+          <div id="formError" class="hidden rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-300"></div>
+
+          <div class="flex flex-col-reverse gap-3 border-t border-white/10 pt-5 sm:flex-row sm:justify-end">
+            <button id="cancelModal" type="button" class="rounded-xl border border-white/10 px-5 py-3 text-sm font-semibold text-slate-300 transition hover:bg-white/5">
+              Cancel
+            </button>
+            <button id="saveCategory" type="submit" class="rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:opacity-90">
+              Save category
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      type Category = {
+        id: number;
+        name: string;
+        slug: string;
+        description: string | null;
+        software_count: number;
+      };
+
+      const rows = document.querySelector<HTMLTableSectionElement>('#categoryRows')!;
+      const modal = document.querySelector<HTMLDivElement>('#categoryModal')!;
+      const form = document.querySelector<HTMLFormElement>('#categoryForm')!;
+      const notice = document.querySelector<HTMLDivElement>('#notice')!;
+      const formError = document.querySelector<HTMLDivElement>('#formError')!;
+      const saveButton = document.querySelector<HTMLButtonElement>('#saveCategory')!;
+      const categories: Category[] = [];
+
+      let categoryData: Category[] = [];
+
+      function showNotice(message: string, type: 'success' | 'error' = 'success') {
+        notice.textContent = message;
+        notice.className = `mx-5 mt-5 rounded-xl border px-4 py-3 text-sm ${
+          type === 'success'
+            ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
+            : 'border-rose-400/20 bg-rose-400/10 text-rose-300'
+        }`;
+      }
+
+      function hideNotice() {
+        notice.className = 'hidden mx-5 mt-5 rounded-xl border px-4 py-3 text-sm';
+        notice.textContent = '';
+      }
+
+      function openModal(category?: Category) {
+        form.reset();
+        formError.classList.add('hidden');
+        formError.textContent = '';
+
+        document.querySelector<HTMLInputElement>('#categoryId')!.value =
+          category ? String(category.id) : '';
+
+        document.querySelector<HTMLInputElement>('#categoryName')!.value =
+          category?.name ?? '';
+
+        document.querySelector<HTMLTextAreaElement>('#categoryDescription')!.value =
+          category?.description ?? '';
+
+        document.querySelector('#modalTitle')!.textContent =
+          category ? 'Edit category' : 'Add category';
+
+        saveButton.textContent = category ? 'Save changes' : 'Create category';
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        setTimeout(() => {
+          document.querySelector<HTMLInputElement>('#categoryName')!.focus();
+        }, 50);
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function updateStats(data: Category[]) {
+        const total = data.length;
+        const assigned = data.reduce(
+          (sum, item) => sum + Number(item.software_count || 0),
+          0
+        );
+        const unused = data.filter(
+          item => Number(item.software_count || 0) === 0
+        ).length;
+
+        document.querySelector('#totalCategories')!.textContent = String(total);
+        document.querySelector('#totalSoftware')!.textContent = String(assigned);
+        document.querySelector('#unusedCategories')!.textContent = String(unused);
+      }
+
+      function renderCategories(data: Category[]) {
+        const query = document.querySelector<HTMLInputElement>('#searchCategories')!
+          .value.trim().toLowerCase();
+
+        const filtered = data.filter(item =>
+          `${item.name} ${item.slug} ${item.description ?? ''}`
+            .toLowerCase()
+            .includes(query)
+        );
+
+        rows.replaceChildren();
+
+        if (!filtered.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 5;
+          td.className = 'px-5 py-12 text-center text-sm text-slate-500';
+          td.textContent = data.length
+            ? 'No categories match your search.'
+            : 'No categories yet. Create your first category.';
+          tr.appendChild(td);
+          rows.appendChild(tr);
+        } else {
+          filtered.forEach(category => {
+            const tr = document.createElement('tr');
+            tr.className = 'transition hover:bg-white/[0.025]';
+
+            const nameCell = document.createElement('td');
+            nameCell.className = 'px-5 py-4';
+
+            const name = document.createElement('div');
+            name.className = 'font-semibold text-white';
+            name.textContent = category.name;
+
+            const id = document.createElement('div');
+            id.className = 'mt-1 text-xs text-slate-500';
+            id.textContent = `ID: ${category.id}`;
+
+            nameCell.append(name, id);
+
+            const slugCell = document.createElement('td');
+            slugCell.className = 'px-5 py-4';
+
+            const slug = document.createElement('span');
+            slug.className = 'rounded-lg bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-blue-300';
+            slug.textContent = category.slug;
+            slugCell.appendChild(slug);
+
+            const countCell = document.createElement('td');
+            countCell.className = 'px-5 py-4';
+
+            const count = document.createElement('span');
+            count.className = 'inline-flex items-center rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold text-emerald-300';
+            count.textContent = `${Number(category.software_count || 0)} tools`;
+            countCell.appendChild(count);
+
+            const descriptionCell = document.createElement('td');
+            descriptionCell.className = 'max-w-xs px-5 py-4 text-sm text-slate-400';
+            descriptionCell.textContent = category.description || 'No description';
+
+            const actionsCell = document.createElement('td');
+            actionsCell.className = 'px-5 py-4';
+
+            const actions = document.createElement('div');
+            actions.className = 'flex justify-end gap-2';
+
+            const edit = document.createElement('button');
+            edit.type = 'button';
+            edit.className = 'rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-blue-400/30 hover:bg-blue-400/10 hover:text-blue-300';
+            edit.textContent = 'Edit';
+            edit.addEventListener('click', () => openModal(category));
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'rounded-lg border border-rose-400/15 px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-400/10';
+            remove.textContent = 'Delete';
+            remove.disabled = Number(category.software_count || 0) > 0;
+
+            if (remove.disabled) {
+              remove.title = 'This category is assigned to software and cannot be deleted.';
+              remove.classList.add('cursor-not-allowed', 'opacity-40');
+            } else {
+              remove.addEventListener('click', () => deleteCategory(category));
+            }
+
+            actions.append(edit, remove);
+            actionsCell.appendChild(actions);
+
+            tr.append(
+              nameCell,
+              slugCell,
+              countCell,
+              descriptionCell,
+              actionsCell
+            );
+
+            rows.appendChild(tr);
+          });
+        }
+
+        document.querySelector('#resultCount')!.textContent =
+          `${filtered.length} of ${data.length} categories`;
+      }
+
+      async function loadCategories() {
+        rows.innerHTML = `
+          <tr>
+            <td colspan="5" class="px-5 py-12 text-center text-sm text-slate-500">
+              Loading categories...
+            </td>
+          </tr>
+        `;
+
+        try {
+          const response = await fetch('/api/deboo/categories', {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || 'Could not load categories.');
+          }
+
+          categoryData = Array.isArray(result.categories)
+            ? result.categories
+            : [];
+
+          updateStats(categoryData);
+          renderCategories(categoryData);
+          hideNotice();
+        } catch (error) {
+          rows.innerHTML = `
+            <tr>
+              <td colspan="5" class="px-5 py-12 text-center text-sm text-rose-300">
+                Could not load categories. Please refresh the page.
+              </td>
+            </tr>
+          `;
+          showNotice(
+            error instanceof Error ? error.message : 'Could not load categories.',
+            'error'
+          );
+        }
+      }
+
+      async function deleteCategory(category: Category) {
+        const confirmed = window.confirm(
+          `Delete "${category.name}"? This action cannot be undone.`
+        );
+
+        if (!confirmed) return;
+
+        try {
+          const response = await fetch('/api/deboo/categories', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: category.id }),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || 'Could not delete category.');
+          }
+
+          showNotice('Category deleted successfully.');
+          await loadCategories();
+        } catch (error) {
+          showNotice(
+            error instanceof Error ? error.message : 'Could not delete category.',
+            'error'
+          );
+        }
+      }
+
+      document.querySelector('#addCategory')!
+        .addEventListener('click', () => openModal());
+
+      document.querySelector('#closeModal')!
+        .addEventListener('click', closeModal);
+
+      document.querySelector('#cancelModal')!
+        .addEventListener('click', closeModal);
+
+      document.querySelector('#refreshCategories')!
+        .addEventListener('click', loadCategories);
+
+      document.querySelector<HTMLInputElement>('#searchCategories')!
+        .addEventListener('input', () => renderCategories(categoryData));
+
+      modal.addEventListener('click', event => {
+        if (event.target === modal) closeModal();
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeModal();
+      });
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+
+        const id = document.querySelector<HTMLInputElement>('#categoryId')!.value;
+        const name = document.querySelector<HTMLInputElement>('#categoryName')!.value.trim();
+        const description = document.querySelector<HTMLTextAreaElement>('#categoryDescription')!.value.trim();
+
+        formError.classList.add('hidden');
+
+        if (!name) {
+          formError.textContent = 'Please enter a category name.';
+          formError.classList.remove('hidden');
+          return;
+        }
+
+        saveButton.disabled = true;
+        saveButton.textContent = 'Saving...';
+
+        try {
+          const response = await fetch('/api/deboo/categories', {
+            method: id ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...(id ? { id: Number(id) } : {}),
+              name,
+              description: description || null,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || 'Could not save category.');
+          }
+
+          closeModal();
+          showNotice(id ? 'Category updated successfully.' : 'Category created successfully.');
+          await loadCategories();
+        } catch (error) {
+          formError.textContent =
+            error instanceof Error ? error.message : 'Could not save category.';
+          formError.classList.remove('hidden');
+        } finally {
+          saveButton.disabled = false;
+          saveButton.textContent = id ? 'Save changes' : 'Create category';
+        }
+      });
+
+      loadCategories();
+    </script>
+  </body>
+</html>
+
