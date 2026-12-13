@@ -4,7 +4,7 @@ import '../../../styles/global.css';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
- 
+
 let softwareOptions: { id: number; name: string }[] = [];
 
 try {
@@ -32,805 +32,1466 @@ const articleTypes = [
 
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>Articles Management | FreeProLab Admin</title>
-  </head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Articles Management | FreeProLab Admin</title>
+</head>
 
-  <body class="min-h-screen bg-slate-950 text-slate-100">
-    <div class="min-h-screen lg:flex">
+<body class="min-h-screen bg-slate-950 text-slate-100">
+<div class="min-h-screen lg:flex">
 
-      <!-- Sidebar -->
-      <aside class="w-full border-b border-white/10 bg-slate-900 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-b-0 lg:border-r">
-        <div class="flex items-center gap-3 border-b border-white/10 px-6 py-6">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-lg font-black shadow-lg shadow-blue-500/20">
-            F
-          </div>
-          <div>
-            <div class="text-lg font-bold tracking-tight">FreeProLab</div>
-            <div class="text-xs text-slate-400">Administration</div>
-          </div>
-        </div>
-
-        <div class="px-4 py-5">
-          <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
-            Workspace
-          </p>
-
-          <nav class="space-y-1">
-            <a href="/deboo" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-white">
-              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-base">⌂</span>
-              Dashboard
-            </a>
-
-            <a href="/deboo/software" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-white">
-              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-base">▦</span>
-              Software
-            </a>
-
-            <a href="/deboo/categories" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-white">
-              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-base">◈</span>
-              Categories
-            </a>
-
-            <a href="/deboo/articles" class="flex items-center gap-3 rounded-xl bg-blue-500/15 px-3 py-3 text-sm font-medium text-blue-300 ring-1 ring-blue-400/20">
-              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-base">▤</span>
-              Articles
-              <span class="ml-auto h-2 w-2 rounded-full bg-blue-400"></span>
-            </a>
-
-            <a href="/deboo/settings" class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-white">
-              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-base">⚙</span>
-              Settings
-            </a>
-          </nav>
-        </div>
-
-        <div class="mt-auto hidden p-4 lg:block">
-          <div class="rounded-2xl border border-blue-400/15 bg-gradient-to-br from-blue-500/10 to-violet-500/10 p-4">
-            <div class="mb-2 text-sm font-semibold text-white">FreeProLab CMS</div>
-            <p class="text-xs leading-5 text-slate-400">
-              Manage your software directory and editorial content.
-            </p>
-            <a href="/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-xs font-semibold text-blue-300 hover:text-blue-200">
-              View website ↗
-            </a>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Main content -->
-      <main class="min-w-0 flex-1 px-4 py-7 sm:px-7 lg:ml-64 lg:px-10">
-
-        <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-widest text-blue-400">
-              Content management
-            </p>
-            <h1 class="mt-2 text-3xl font-bold tracking-tight">
-              Articles
-            </h1>
-            <p class="mt-2 text-sm text-slate-400">
-              Create, edit and optimize your articles for search engines.
-            </p>
-          </div>
-
-          <button
-            id="add-article"
-            type="button"
-            class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-500"
-          >
-            + Add article
-          </button>
-        </header>
-
-        <!-- Statistics -->
-        <section class="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-            <p class="text-sm text-slate-400">Total articles</p>
-            <p id="stat-total" class="mt-3 text-3xl font-bold">—</p>
-            <p class="mt-2 text-xs text-slate-500">All registered articles</p>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-            <p class="text-sm text-slate-400">Published</p>
-            <p id="stat-published" class="mt-3 text-3xl font-bold text-emerald-400">—</p>
-            <p class="mt-2 text-xs text-slate-500">Visible articles</p>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-            <p class="text-sm text-slate-400">Drafts</p>
-            <p id="stat-drafts" class="mt-3 text-3xl font-bold text-amber-400">—</p>
-            <p class="mt-2 text-xs text-slate-500">Unpublished articles</p>
-          </div>
-
-          <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-            <p class="text-sm text-slate-400">News</p>
-            <p id="stat-news" class="mt-3 text-3xl font-bold text-blue-400">—</p>
-            <p class="mt-2 text-xs text-slate-500">News articles</p>
-          </div>
-        </section>
-
-        <!-- Article list -->
-        <section class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
-
-          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-5">
-            <div>
-              <h2 class="font-semibold">All articles</h2>
-              <p class="mt-1 text-xs text-slate-500">
-                Search, filter and manage your editorial content.
-              </p>
-            </div>
-
-            <button id="refresh-articles" type="button" class="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800">
-              ↻ Refresh
-            </button>
-          </div>
-
-          <div class="grid gap-3 border-b border-slate-800 p-5 md:grid-cols-3">
-            <input
-              id="search-articles"
-              type="search"
-              placeholder="Search articles..."
-              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none placeholder:text-slate-600 focus:border-blue-500"
-            />
-
-            <select
-              id="filter-type"
-              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-300 outline-none focus:border-blue-500"
-            >
-              <option value="">All types</option>
-              {articleTypes.map((type) => (
-                <option value={type.value}>{type.label}</option>
-              ))}
-            </select>
-
-            <select
-              id="filter-status"
-              class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-300 outline-none focus:border-blue-500"
-            >
-              <option value="">All statuses</option>
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
-            </select>
-          </div>
-
-          <div id="loading" class="p-12 text-center text-sm text-slate-400">
-            Loading articles...
-          </div>
-
-          <div id="error-message" class="hidden m-5 rounded-lg border border-red-900 bg-red-950/40 p-4 text-sm text-red-300"></div>
-
-          <div class="overflow-x-auto">
-            <table class="hidden w-full min-w-[850px] text-left text-sm" id="articles-table">
-              <thead class="bg-slate-950/70 text-xs uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th class="px-5 py-4">Article</th>
-                  <th class="px-5 py-4">Type</th>
-                  <th class="px-5 py-4">Related software</th>
-                  <th class="px-5 py-4">Status</th>
-                  <th class="px-5 py-4">Date</th>
-                  <th class="px-5 py-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="articles-list" class="divide-y divide-slate-800"></tbody>
-            </table>
-          </div>
-
-          <div id="empty-state" class="hidden px-6 py-16 text-center">
-            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-800 text-2xl">
-              ▤
-            </div>
-            <h3 class="mt-4 font-semibold">No articles found</h3>
-            <p class="mt-2 text-sm text-slate-500">
-              Create your first article or change your search filters.
-            </p>
-            <button id="empty-add" type="button" class="mt-5 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500">
-              Add your first article
-            </button>
-          </div>
-
-          <div class="border-t border-slate-800 px-5 py-4">
-            <p id="result-count" class="text-xs text-slate-500">
-              Loading...
-            </p>
-          </div>
-        </section>
-
-        <p class="mt-6 text-xs text-slate-600">
-          FreeProLab Administration · Article Management
-        </p>
-      </main>
-    </div>
-
-    <!-- Add / Edit modal -->
-    <div
-      id="article-modal"
-      class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-black/75 p-3 backdrop-blur-sm sm:p-6"
-    >
-      <div class="my-auto w-full max-w-3xl rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
-
-        <div class="flex items-center justify-between border-b border-slate-800 px-6 py-5">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-blue-400">
-              Article management
-            </p>
-            <h2 id="modal-title" class="mt-1 text-xl font-bold">
-              Add article
-            </h2>
-          </div>
-
-          <button id="close-modal" type="button" class="rounded-lg px-3 py-2 text-slate-400 hover:bg-slate-800 hover:text-white">
-            ✕
-          </button>
-        </div>
-
-        <form id="article-form" class="space-y-6 p-6">
-          <input type="hidden" id="article-id" />
-
-          <!-- Basic information -->
-          <div>
-            <h3 class="mb-4 text-sm font-semibold text-slate-200">
-              Basic information
-            </h3>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-              <label class="block sm:col-span-2">
-                <span class="mb-2 block text-sm text-slate-300">Article title *</span>
-                <input
-                  id="field-title"
-                  required
-                  maxlength="250"
-                  placeholder="e.g. Best Canva Alternatives in 2026"
-                  class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none focus:border-blue-500"
-                />
-              </label>
-
-              <label class="block">
-                <span class="mb-2 block text-sm text-slate-300">Article type *</span>
-                <select
-                  id="field-type"
-                  required
-                  class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none focus:border-blue-500"
-                >
-                  <option value="get-pro">Get Pro</option>
-                  <option value="alternatives">Alternatives</option>
-                  <option value="compare">Compare</option>
-                  <option value="best-sites">Best Sites</option>
-                  <option value="guides">Guides</option>
-                  <option value="news">News</option>
-                </select>
-              </label>
-
-              <label class="block">
-                <span class="mb-2 block text-sm text-slate-300">Related software</span>
-                <select
-                  id="field-software"
-                  class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none focus:border-blue-500"
-                >
-                  <option value="">No related software</option>
-                  {softwareOptions.map((software) => (
-                    <option value={software.id}>{software.name}</option>
-                  ))}
-                </select>
-              </label>
-
-              <div class="sm:col-span-2">
-                <label for="field-slug-preview" class="mb-2 block text-sm text-slate-300">
-                  Automatic URL slug
-                </label>
-                <div class="flex items-center rounded-lg border border-slate-700 bg-slate-950 px-4 py-3">
-                  <span class="mr-1 text-xs text-slate-500">/</span>
-                  <span id="field-slug-preview" class="break-all text-sm text-blue-300">
-                    article-slug
-                  </span>
-                </div>
-                <p class="mt-2 text-xs text-slate-500">
-                  Generated automatically from the article title when saved.
-                </p>
-              </div>
-
-              <label class="block sm:col-span-2">
-                <span class="mb-2 block text-sm text-slate-300">Excerpt</span>
-                <textarea
-                  id="field-excerpt"
-                  rows="3"
-                  maxlength="500"
-                  placeholder="A short summary of the article..."
-                  class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none focus:border-blue-500"
-                ></textarea>
-              </label>
-            </div>
-          </div>
-
-          <!-- Content -->
-          <div class="border-t border-slate-800 pt-5">
-            <h3 class="mb-4 text-sm font-semibold text-slate-200">
-              Article content
-            </h3>
-
-            <label class="block">
-              <span class="mb-2 block text-sm text-slate-300">Full content</span>
-              <textarea
-                id="field-content"
-                rows="14"
-                placeholder="Write your article content here. You can use Markdown headings, lists, links and paragraphs."
-                class="w-full resize-y rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm leading-7 outline-none focus:border-blue-500"
-              ></textarea>
-              <p class="mt-2 text-xs text-slate-500">
-                You can write using Markdown syntax. A dedicated editor and preview can be added later.
-              </p>
-            </label>
-
-            <label class="mt-4 block">
-              <span class="mb-2 block text-sm text-slate-300">Cover image URL</span>
-              <input
-                id="field-cover"
-                type="url"
-                placeholder="https://example.com/image.webp"
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none focus:border-blue-500"
-              />
-            </label>
-          </div>
-
-          <!-- SEO -->
-          <div class="border-t border-slate-800 pt-5">
-            <div class="mb-4">
-              <h3 class="text-sm font-semibold text-slate-200">
-                SEO settings
-              </h3>
-              <p class="mt-1 text-xs text-slate-500">
-                Optimize how your article appears in search engine results.
-              </p>
-            </div>
-
-            <label class="mb-4 block">
-              <span class="mb-2 block text-sm text-slate-300">SEO title</span>
-              <input
-                id="field-seo-title"
-                maxlength="250"
-                placeholder="SEO title (optional)"
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none focus:border-blue-500"
-              />
-            </label>
-
-            <label class="block">
-              <span class="mb-2 block text-sm text-slate-300">Meta description</span>
-              <textarea
-                id="field-meta-description"
-                rows="3"
-                maxlength="320"
-                placeholder="Describe this page for search engine results..."
-                class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none focus:border-blue-500"
-              ></textarea>
-              <p class="mt-2 text-xs text-slate-500">
-                Recommended: write a clear, useful description of around 150–160 characters.
-              </p>
-            </label>
-          </div>
-
-          <!-- Publishing -->
-          <div class="flex flex-wrap gap-6 border-t border-slate-800 pt-5">
-            <label class="flex items-center gap-3 text-sm text-slate-300">
-              <input
-                type="checkbox"
-                id="field-published"
-                class="h-4 w-4 accent-blue-500"
-              />
-              Publish article
-            </label>
-          </div>
-
-          <div id="form-error" class="hidden rounded-lg border border-red-900 bg-red-950/40 p-3 text-sm text-red-300"></div>
-
-          <div class="flex flex-wrap justify-end gap-3 border-t border-slate-800 pt-5">
-            <button id="cancel-modal" type="button" class="rounded-lg border border-slate-700 px-5 py-3 text-sm text-slate-300 hover:bg-slate-800">
-              Cancel
-            </button>
-
-            <button id="save-article" type="submit" class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-500">
-              Save article
-            </button>
-          </div>
-        </form>
+  <!-- Sidebar -->
+  <aside class="w-full border-b border-white/10 bg-slate-900 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-b-0 lg:border-r">
+    <div class="flex items-center gap-3 border-b border-white/10 px-6 py-6">
+      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-lg font-black shadow-lg shadow-blue-500/20">
+        F
+      </div>
+      <div>
+        <div class="text-lg font-bold tracking-tight">FreeProLab</div>
+        <div class="text-xs text-slate-400">Administration</div>
       </div>
     </div>
 
-    <script>
-      const modal = document.querySelector('#article-modal');
-      const form = document.querySelector('#article-form');
-      const list = document.querySelector('#articles-list');
-      const table = document.querySelector('#articles-table');
-      const loading = document.querySelector('#loading');
-      const empty = document.querySelector('#empty-state');
-      const errorBox = document.querySelector('#error-message');
-      const formError = document.querySelector('#form-error');
-      const saveButton = document.querySelector('#save-article');
+    <div class="px-4 py-5">
+      <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+        Workspace
+      </p>
 
-      let articleItems = [];
+      <nav class="space-y-1">
+        <a href="/deboo" class="admin-link">
+          <span class="admin-icon">⌂</span> Dashboard
+        </a>
+        <a href="/deboo/software" class="admin-link">
+          <span class="admin-icon">▦</span> Software
+        </a>
+        <a href="/deboo/categories" class="admin-link">
+          <span class="admin-icon">◈</span> Categories
+        </a>
+        <a href="/deboo/articles" class="admin-link admin-active">
+          <span class="admin-icon">▤</span>
+          Articles
+          <span class="ml-auto h-2 w-2 rounded-full bg-blue-400"></span>
+        </a>
+        <a href="/deboo/settings" class="admin-link">
+          <span class="admin-icon">⚙</span> Settings
+        </a>
+      </nav>
+    </div>
 
-      const fields = {
-        id: document.querySelector('#article-id'),
-        title: document.querySelector('#field-title'),
-        type: document.querySelector('#field-type'),
-        software_id: document.querySelector('#field-software'),
-        excerpt: document.querySelector('#field-excerpt'),
-        content: document.querySelector('#field-content'),
-        cover_image_url: document.querySelector('#field-cover'),
-        seo_title: document.querySelector('#field-seo-title'),
-        meta_description: document.querySelector('#field-meta-description'),
-        is_published: document.querySelector('#field-published'),
-      };
+    <div class="mt-auto hidden p-4 lg:block">
+      <div class="rounded-2xl border border-blue-400/15 bg-gradient-to-br from-blue-500/10 to-violet-500/10 p-4">
+        <div class="mb-2 text-sm font-semibold text-white">FreeProLab CMS</div>
+        <p class="text-xs leading-5 text-slate-400">
+          Manage your software directory and editorial content.
+        </p>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-xs font-semibold text-blue-300 hover:text-blue-200">
+          View website ↗
+        </a>
+      </div>
+    </div>
+  </aside>
 
-      const searchInput = document.querySelector('#search-articles');
-      const typeFilter = document.querySelector('#filter-type');
-      const statusFilter = document.querySelector('#filter-status');
+  <!-- Main -->
+  <main class="min-w-0 flex-1 px-4 py-7 sm:px-7 lg:ml-64 lg:px-10">
 
-      const typeLabels = {
-        'get-pro': 'Get Pro',
-        alternatives: 'Alternatives',
-        compare: 'Compare',
-        'best-sites': 'Best Sites',
-        guides: 'Guides',
-        news: 'News',
-      };
+    <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-blue-400">
+          Content management
+        </p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight">Articles</h1>
+        <p class="mt-2 text-sm text-slate-400">
+          Create, edit and optimize your articles for search engines.
+        </p>
+      </div>
 
-      function slugify(value) {
-        return value
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .trim()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '') || 'article';
+      <button id="add-article" type="button" class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-blue-500">
+        + Add article
+      </button>
+    </header>
+
+    <!-- Statistics -->
+    <section class="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="stat-card">
+        <p class="text-sm text-slate-400">Total articles</p>
+        <p id="stat-total" class="mt-3 text-3xl font-bold">—</p>
+        <p class="mt-2 text-xs text-slate-500">All registered articles</p>
+      </div>
+
+      <div class="stat-card">
+        <p class="text-sm text-slate-400">Published</p>
+        <p id="stat-published" class="mt-3 text-3xl font-bold text-emerald-400">—</p>
+        <p class="mt-2 text-xs text-slate-500">Visible articles</p>
+      </div>
+
+      <div class="stat-card">
+        <p class="text-sm text-slate-400">Drafts</p>
+        <p id="stat-drafts" class="mt-3 text-3xl font-bold text-amber-400">—</p>
+        <p class="mt-2 text-xs text-slate-500">Unpublished articles</p>
+      </div>
+
+      <div class="stat-card">
+        <p class="text-sm text-slate-400">News</p>
+        <p id="stat-news" class="mt-3 text-3xl font-bold text-blue-400">—</p>
+        <p class="mt-2 text-xs text-slate-500">News articles</p>
+      </div>
+    </section>
+
+    <!-- Articles list -->
+    <section class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-5">
+        <div>
+          <h2 class="font-semibold">All articles</h2>
+          <p class="mt-1 text-xs text-slate-500">
+            Search, filter and manage your editorial content.
+          </p>
+        </div>
+
+        <button id="refresh-articles" type="button" class="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800">
+          ↻ Refresh
+        </button>
+      </div>
+
+      <div class="grid gap-3 border-b border-slate-800 p-5 md:grid-cols-3">
+        <input id="search-articles" type="search" placeholder="Search articles..." class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none placeholder:text-slate-600 focus:border-blue-500" />
+
+        <select id="filter-type" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-300 outline-none focus:border-blue-500">
+          <option value="">All types</option>
+          {articleTypes.map((type) => (
+            <option value={type.value}>{type.label}</option>
+          ))}
+        </select>
+
+        <select id="filter-status" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-300 outline-none focus:border-blue-500">
+          <option value="">All statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+        </select>
+      </div>
+
+      <div id="loading" class="p-12 text-center text-sm text-slate-400">
+        Loading articles...
+      </div>
+
+      <div id="error-message" class="hidden m-5 rounded-lg border border-red-900 bg-red-950/40 p-4 text-sm text-red-300"></div>
+
+      <div class="overflow-x-auto">
+        <table class="hidden w-full min-w-[850px] text-left text-sm" id="articles-table">
+          <thead class="bg-slate-950/70 text-xs uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-5 py-4">Article</th>
+              <th class="px-5 py-4">Type</th>
+              <th class="px-5 py-4">Related software</th>
+              <th class="px-5 py-4">Status</th>
+              <th class="px-5 py-4">Date</th>
+              <th class="px-5 py-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="articles-list" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+
+      <div id="empty-state" class="hidden px-6 py-16 text-center">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-800 text-2xl">▤</div>
+        <h3 class="mt-4 font-semibold">No articles found</h3>
+        <p class="mt-2 text-sm text-slate-500">
+          Create your first article or change your search filters.
+        </p>
+        <button id="empty-add" type="button" class="mt-5 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-500">
+          Add your first article
+        </button>
+      </div>
+
+      <div class="border-t border-slate-800 px-5 py-4">
+        <p id="result-count" class="text-xs text-slate-500">Loading...</p>
+      </div>
+    </section>
+
+    <p class="mt-6 text-xs text-slate-600">
+      FreeProLab Administration · Article Management
+    </p>
+  </main>
+</div>
+
+<!-- Article modal -->
+<div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-black/75 p-3 backdrop-blur-sm sm:p-6">
+  <div class="my-auto w-full max-w-4xl rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
+
+    <div class="flex items-center justify-between border-b border-slate-800 px-6 py-5">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-blue-400">Article management</p>
+        <h2 id="modal-title" class="mt-1 text-xl font-bold">Add article</h2>
+      </div>
+      <button id="close-modal" type="button" class="rounded-lg px-3 py-2 text-slate-400 hover:bg-slate-800 hover:text-white">✕</button>
+    </div>
+
+    <form id="article-form" class="space-y-6 p-6">
+      <input type="hidden" id="article-id" />
+
+      <!-- Basic information -->
+      <section>
+        <h3 class="mb-4 text-sm font-semibold text-slate-200">Basic information</h3>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block sm:col-span-2">
+            <span class="mb-2 block text-sm text-slate-300">Article title *</span>
+            <input id="field-title" required maxlength="250" placeholder="e.g. Best Canva Alternatives in 2026" class="admin-input" />
+          </label>
+
+          <label class="block">
+            <span class="mb-2 block text-sm text-slate-300">Article type *</span>
+            <select id="field-type" required class="admin-input">
+              <option value="get-pro">Get Pro</option>
+              <option value="alternatives">Alternatives</option>
+              <option value="compare">Compare</option>
+              <option value="best-sites">Best Sites</option>
+              <option value="guides">Guides</option>
+              <option value="news">News</option>
+            </select>
+          </label>
+
+          <label class="block">
+            <span class="mb-2 block text-sm text-slate-300">Related software</span>
+            <select id="field-software" class="admin-input">
+              <option value="">No related software</option>
+              {softwareOptions.map((software) => (
+                <option value={software.id}>{software.name}</option>
+              ))}
+            </select>
+          </label>
+
+          <div class="sm:col-span-2">
+            <label for="field-slug-preview" class="mb-2 block text-sm text-slate-300">Automatic URL slug</label>
+            <div class="flex items-center rounded-lg border border-slate-700 bg-slate-950 px-4 py-3">
+              <span class="mr-1 text-xs text-slate-500">/</span>
+              <span id="field-slug-preview" class="break-all text-sm text-blue-300">article-slug</span>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Generated automatically from the article title when saved.</p>
+          </div>
+
+          <label class="block sm:col-span-2">
+            <span class="mb-2 block text-sm text-slate-300">Excerpt</span>
+            <textarea id="field-excerpt" rows="3" maxlength="500" placeholder="A short summary of the article..." class="admin-input"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <!-- Content editor -->
+      <section class="border-t border-slate-800 pt-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-200">Article content</h3>
+            <p class="mt-1 text-xs text-slate-500">Create structured, useful and SEO-friendly articles.</p>
+          </div>
+          <span class="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs text-blue-300">Rich editor</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2 rounded-t-xl border border-slate-700 bg-slate-800/80 p-3">
+          <button type="button" data-editor-action="h2" class="editor-btn">H2</button>
+          <button type="button" data-editor-action="h3" class="editor-btn">H3</button>
+          <button type="button" data-editor-action="bold" class="editor-btn font-bold">B</button>
+          <button type="button" data-editor-action="italic" class="editor-btn italic">I</button>
+          <button type="button" data-editor-action="ul" class="editor-btn">• List</button>
+          <button type="button" data-editor-action="ol" class="editor-btn">1. List</button>
+          <button type="button" data-editor-action="quote" class="editor-btn">Quote</button>
+          <button type="button" data-editor-action="link" class="editor-btn">↗ Link</button>
+          <button type="button" data-editor-action="table" class="editor-btn">▦ Table</button>
+          <button type="button" data-editor-action="image" class="editor-btn">▧ Image</button>
+          <button type="button" data-editor-action="youtube" class="editor-btn">▶ YouTube</button>
+        </div>
+
+        <textarea id="field-content" rows="18" placeholder="Start writing your article here..." class="w-full resize-y rounded-b-xl border border-t-0 border-slate-700 bg-slate-950 px-4 py-4 text-sm leading-8 outline-none focus:border-blue-500"></textarea>
+
+        <div class="mt-2 flex flex-wrap justify-between gap-2 text-xs text-slate-500">
+          <span>Use the toolbar to structure your article.</span>
+          <span id="content-word-count">0 words</span>
+        </div>
+
+        <div class="mt-5">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h4 class="text-sm font-semibold text-slate-200">Article preview</h4>
+            <button type="button" id="refresh-preview" class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800">
+              ↻ Update preview
+            </button>
+          </div>
+          <iframe id="article-preview" title="Article preview" sandbox="" class="h-[550px] w-full rounded-xl border border-slate-700 bg-white"></iframe>
+          <p class="mt-2 text-xs text-slate-500">Preview is isolated from the admin page. Save your article to publish the changes.</p>
+        </div>
+
+        <!-- Image dialog -->
+        <div id="image-editor-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/80 p-4">
+          <div class="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6">
+            <h3 class="mb-5 text-lg font-bold text-white">Insert image</h3>
+
+            <label class="mb-4 block">
+              <span class="mb-2 block text-sm text-slate-300">Image URL *</span>
+              <input id="editor-image-url" type="url" placeholder="https://example.com/image.webp" class="admin-input" />
+            </label>
+
+            <label class="mb-4 block">
+              <span class="mb-2 block text-sm text-slate-300">Alternative text (Alt) *</span>
+              <input id="editor-image-alt" maxlength="250" placeholder="Describe the image" class="admin-input" />
+            </label>
+
+            <label class="mb-5 block">
+              <span class="mb-2 block text-sm text-slate-300">Caption (optional)</span>
+              <input id="editor-image-caption" maxlength="250" placeholder="Image caption" class="admin-input" />
+            </label>
+
+            <div class="flex justify-end gap-3">
+              <button type="button" id="cancel-image" class="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300">Cancel</button>
+              <button type="button" id="insert-image" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Insert image</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- YouTube dialog -->
+        <div id="youtube-editor-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/80 p-4">
+          <div class="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6">
+            <h3 class="mb-5 text-lg font-bold text-white">Insert YouTube video</h3>
+
+            <label class="mb-5 block">
+              <span class="mb-2 block text-sm text-slate-300">YouTube video URL *</span>
+              <input id="editor-youtube-url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="admin-input" />
+            </label>
+
+            <div class="flex justify-end gap-3">
+              <button type="button" id="cancel-youtube" class="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300">Cancel</button>
+              <button type="button" id="insert-youtube" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Insert video</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cover image -->
+      <section class="border-t border-slate-800 pt-5">
+        <h3 class="mb-4 text-sm font-semibold text-slate-200">Featured image</h3>
+
+        <label class="block">
+          <span class="mb-2 block text-sm text-slate-300">Cover image URL</span>
+          <input id="field-cover" type="url" placeholder="https://example.com/image.webp" class="admin-input" />
+        </label>
+
+        <div id="cover-preview-wrap" class="mt-3 hidden">
+          <img id="cover-preview" src="" alt="Cover preview" class="max-h-52 rounded-xl border border-slate-700 object-cover" />
+        </div>
+      </section>
+
+      <!-- SEO -->
+      <section class="border-t border-slate-800 pt-5">
+        <div class="mb-4">
+          <h3 class="text-sm font-semibold text-slate-200">SEO settings</h3>
+          <p class="mt-1 text-xs text-slate-500">Optimize how your article appears in search engine results.</p>
+        </div>
+
+        <label class="mb-4 block">
+          <span class="mb-2 block text-sm text-slate-300">SEO title</span>
+          <input id="field-seo-title" maxlength="250" placeholder="SEO title (optional)" class="admin-input" />
+          <p id="seo-title-count" class="mt-2 text-xs text-slate-500">0 characters</p>
+        </label>
+
+        <label class="block">
+          <span class="mb-2 block text-sm text-slate-300">Meta description</span>
+          <textarea id="field-meta-description" rows="3" maxlength="320" placeholder="Describe this page for search engine results..." class="admin-input"></textarea>
+          <p id="seo-description-count" class="mt-2 text-xs text-slate-500">0 / 160 characters recommended</p>
+        </label>
+
+        <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950 p-4">
+          <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Search preview</p>
+          <p id="seo-preview-title" class="text-lg font-medium text-blue-400">Your article title</p>
+          <p id="seo-preview-url" class="mt-1 text-xs text-emerald-400">freeprolab.com/article</p>
+          <p id="seo-preview-description" class="mt-2 text-sm text-slate-400">Your meta description will appear here.</p>
+        </div>
+      </section>
+
+      <!-- Publishing -->
+      <section class="flex flex-wrap gap-6 border-t border-slate-800 pt-5">
+        <label class="flex items-center gap-3 text-sm text-slate-300">
+          <input type="checkbox" id="field-published" class="h-4 w-4 accent-blue-500" />
+          Publish article
+        </label>
+      </section>
+
+      <div id="form-error" class="hidden rounded-lg border border-red-900 bg-red-950/40 p-3 text-sm text-red-300"></div>
+
+      <div class="flex flex-wrap justify-end gap-3 border-t border-slate-800 pt-5">
+        <button id="cancel-modal" type="button" class="rounded-lg border border-slate-700 px-5 py-3 text-sm text-slate-300 hover:bg-slate-800">Cancel</button>
+        <button id="save-article" type="submit" class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-500">Save article</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .admin-link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    border-radius: .75rem;
+    padding: .75rem;
+    color: #94a3b8;
+    font-size: .875rem;
+    font-weight: 500;
+    transition: .2s;
+  }
+
+  .admin-link:hover {
+    background: rgba(255,255,255,.05);
+    color: white;
+  }
+
+  .admin-active {
+    background: rgba(59,130,246,.15);
+    color: #93c5fd;
+    box-shadow: inset 0 0 0 1px rgba(96,165,250,.2);
+  }
+
+  .admin-icon {
+    display: flex;
+    height: 28px;
+    width: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(255,255,255,.05);
+    font-size: 16px;
+  }
+
+  .stat-card {
+    border: 1px solid #1e293b;
+    border-radius: 1rem;
+    background: #0f172a;
+    padding: 1.25rem;
+  }
+
+  .admin-input {
+    width: 100%;
+    border: 1px solid #334155;
+    border-radius: .5rem;
+    background: #020617;
+    padding: .75rem 1rem;
+    color: #f1f5f9;
+    font-size: .875rem;
+    outline: none;
+  }
+
+  .admin-input:focus {
+    border-color: #3b82f6;
+  }
+
+  .editor-btn {
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: .2s;
+  }
+
+  .editor-btn:hover {
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: white;
+  }
+</style>
+
+<script>
+  const modal = document.querySelector('#article-modal');
+  const form = document.querySelector('#article-form');
+  const list = document.querySelector('#articles-list');
+  const table = document.querySelector('#articles-table');
+  const loading = document.querySelector('#loading');
+  const empty = document.querySelector('#empty-state');
+  const errorBox = document.querySelector('#error-message');
+  const formError = document.querySelector('#form-error');
+  const saveButton = document.querySelector('#save-article');
+
+  const fields = {
+    id: document.querySelector('#article-id'),
+    title: document.querySelector('#field-title'),
+    type: document.querySelector('#field-type'),
+    software_id: document.querySelector('#field-software'),
+    excerpt: document.querySelector('#field-excerpt'),
+    content: document.querySelector('#field-content'),
+    cover_image_url: document.querySelector('#field-cover'),
+    seo_title: document.querySelector('#field-seo-title'),
+    meta_description: document.querySelector('#field-meta-description'),
+    is_published: document.querySelector('#field-published'),
+  };
+
+  const searchInput = document.querySelector('#search-articles');
+  const typeFilter = document.querySelector('#filter-type');
+  const statusFilter = document.querySelector('#filter-status');
+
+  const imageModal = document.querySelector('#image-editor-modal');
+  const youtubeModal = document.querySelector('#youtube-editor-modal');
+  const contentField = fields.content;
+
+  let articleItems = [];
+  let savedSelectionStart = 0;
+  let savedSelectionEnd = 0;
+
+  const typeLabels = {
+    'get-pro': 'Get Pro',
+    alternatives: 'Alternatives',
+    compare: 'Compare',
+    'best-sites': 'Best Sites',
+    guides: 'Guides',
+    news: 'News',
+  };
+
+  function slugify(value) {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'article';
+  }
+
+  function updateSlugPreview() {
+    document.querySelector('#field-slug-preview').textContent =
+      slugify(fields.title.value);
+
+    updateSeoPreview();
+  }
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.classList.remove('hidden');
+  }
+
+  function hideError() {
+    errorBox.classList.add('hidden');
+  }
+
+  function openModal(item = null) {
+    form.reset();
+    formError.classList.add('hidden');
+    fields.id.value = '';
+
+    document.querySelector('#modal-title').textContent =
+      item ? 'Edit article' : 'Add article';
+
+    if (item) {
+      fields.id.value = item.id;
+      fields.title.value = item.title || '';
+      fields.type.value = item.type || 'guides';
+      fields.software_id.value = item.software_id || '';
+      fields.excerpt.value = item.excerpt || '';
+      fields.content.value = item.content || '';
+      fields.cover_image_url.value = item.cover_image_url || '';
+      fields.seo_title.value = item.seo_title || '';
+      fields.meta_description.value = item.meta_description || '';
+      fields.is_published.checked = Number(item.is_published) === 1;
+    }
+
+    updateSlugPreview();
+    updateWordCount();
+    updateSeoCounters();
+    updateCoverPreview();
+    updatePreview();
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    fields.title.focus();
+  }
+
+  function closeModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+    closeImageModal();
+    closeYoutubeModal();
+  }
+
+  function makeCell(value, className = '') {
+    const cell = document.createElement('td');
+    cell.className = `px-5 py-4 ${className}`;
+    cell.textContent = value || '—';
+    return cell;
+  }
+
+  function formatDate(value) {
+    if (!value) return '—';
+
+    const date = new Date(
+      value.includes('T') ? value : value.replace(' ', 'T') + 'Z'
+    );
+
+    if (Number.isNaN(date.getTime())) return value;
+
+    return date.toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  function renderRows() {
+    const query = searchInput.value.trim().toLowerCase();
+    const selectedType = typeFilter.value;
+    const selectedStatus = statusFilter.value;
+
+    const filtered = articleItems.filter(item => {
+      const matchesQuery =
+        !query ||
+        (item.title || '').toLowerCase().includes(query) ||
+        (item.slug || '').toLowerCase().includes(query) ||
+        (item.excerpt || '').toLowerCase().includes(query);
+
+      const matchesType = !selectedType || item.type === selectedType;
+      const published = Number(item.is_published) === 1;
+
+      const matchesStatus =
+        !selectedStatus ||
+        (selectedStatus === 'published' && published) ||
+        (selectedStatus === 'draft' && !published);
+
+      return matchesQuery && matchesType && matchesStatus;
+    });
+
+    list.replaceChildren();
+
+    filtered.forEach(item => {
+      const row = document.createElement('tr');
+      row.className = 'transition hover:bg-slate-800/50';
+
+      const titleCell = document.createElement('td');
+      titleCell.className = 'px-5 py-4';
+
+      const title = document.createElement('p');
+      title.className = 'max-w-xs truncate font-semibold text-white';
+      title.textContent = item.title || 'Untitled article';
+
+      const slug = document.createElement('p');
+      slug.className = 'mt-1 max-w-xs truncate text-xs text-slate-500';
+      slug.textContent = `/${item.slug || ''}`;
+
+      titleCell.append(title, slug);
+
+      const typeCell = document.createElement('td');
+      typeCell.className = 'px-5 py-4';
+
+      const typeBadge = document.createElement('span');
+      typeBadge.className = 'rounded-full bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-300';
+      typeBadge.textContent = typeLabels[item.type] || item.type || '—';
+      typeCell.append(typeBadge);
+
+      const softwareCell = makeCell(item.software_name || '—', 'text-slate-400');
+
+      const statusCell = document.createElement('td');
+      statusCell.className = 'px-5 py-4';
+
+      const status = document.createElement('span');
+      const published = Number(item.is_published) === 1;
+
+      status.className = published
+        ? 'rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400'
+        : 'rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-400';
+
+      status.textContent = published ? 'Published' : 'Draft';
+      statusCell.append(status);
+
+      const dateCell = makeCell(
+        formatDate(item.published_at || item.created_at),
+        'whitespace-nowrap text-slate-400'
+      );
+
+      const actionsCell = document.createElement('td');
+      actionsCell.className = 'px-5 py-4 text-right whitespace-nowrap';
+
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'mr-3 text-xs font-semibold text-blue-400 hover:text-blue-300';
+      edit.textContent = 'Edit';
+      edit.addEventListener('click', () => openModal(item));
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'text-xs font-semibold text-red-400 hover:text-red-300';
+      remove.textContent = 'Delete';
+      remove.addEventListener('click', () => deleteArticle(item));
+
+      actionsCell.append(edit, remove);
+      row.append(titleCell, typeCell, softwareCell, statusCell, dateCell, actionsCell);
+      list.append(row);
+    });
+
+    table.classList.toggle('hidden', filtered.length === 0);
+    empty.classList.toggle('hidden', filtered.length !== 0);
+
+    document.querySelector('#result-count').textContent =
+      `Showing ${filtered.length} of ${articleItems.length} articles`;
+  }
+
+  function updateStats() {
+    document.querySelector('#stat-total').textContent = articleItems.length;
+
+    document.querySelector('#stat-published').textContent =
+      articleItems.filter(item => Number(item.is_published) === 1).length;
+
+    document.querySelector('#stat-drafts').textContent =
+      articleItems.filter(item => Number(item.is_published) !== 1).length;
+
+    document.querySelector('#stat-news').textContent =
+      articleItems.filter(item => item.type === 'news').length;
+  }
+
+  async function loadArticles() {
+    loading.classList.remove('hidden');
+    table.classList.add('hidden');
+    empty.classList.add('hidden');
+    hideError();
+
+    try {
+      const response = await fetch('/api/deboo/articles', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+
+      if (response.status === 401) {
+        window.location.href = '/deboo/login';
+        return;
       }
 
-      function updateSlugPreview() {
-        document.querySelector('#field-slug-preview').textContent =
-          slugify(fields.title.value);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not load articles.');
       }
 
-      function showError(message) {
-        errorBox.textContent = message;
-        errorBox.classList.remove('hidden');
+      articleItems = data.articles || [];
+      updateStats();
+      renderRows();
+    } catch (error) {
+      showError(error.message || 'An error occurred while loading articles.');
+    } finally {
+      loading.classList.add('hidden');
+    }
+  }
+
+  async function deleteArticle(item) {
+    const confirmed = window.confirm(
+      `Delete "${item.title}"? This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch('/api/deboo/articles', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.id }),
+      });
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        window.location.href = '/deboo/login';
+        return;
       }
 
-      function hideError() {
-        errorBox.classList.add('hidden');
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not delete article.');
       }
 
-      function openModal(item = null) {
-        form.reset();
-        formError.classList.add('hidden');
-        fields.id.value = '';
+      await loadArticles();
+    } catch (error) {
+      window.alert(error.message || 'Delete failed.');
+    }
+  }
 
-        document.querySelector('#modal-title').textContent =
-          item ? 'Edit article' : 'Add article';
+  /* ==========================================
+     EDITOR TOOLBAR
+  ========================================== */
 
-        if (item) {
-          fields.id.value = item.id;
-          fields.title.value = item.title || '';
-          fields.type.value = item.type || 'guides';
-          fields.software_id.value = item.software_id || '';
-          fields.excerpt.value = item.excerpt || '';
-          fields.content.value = item.content || '';
-          fields.cover_image_url.value = item.cover_image_url || '';
-          fields.seo_title.value = item.seo_title || '';
-          fields.meta_description.value = item.meta_description || '';
-          fields.is_published.checked = Number(item.is_published) === 1;
+  function insertAtCursor(before, after = '', placeholder = 'Text') {
+    const start = contentField.selectionStart;
+    const end = contentField.selectionEnd;
+    const current = contentField.value;
+    const selected = current.slice(start, end) || placeholder;
+
+    const replacement = before + selected + after;
+
+    contentField.value =
+      current.slice(0, start) + replacement + current.slice(end);
+
+    const cursor = start + before.length + selected.length + after.length;
+
+    contentField.focus();
+    contentField.setSelectionRange(cursor, cursor);
+
+    updateEditor();
+  }
+
+  function insertBlock(text) {
+    const start = contentField.selectionStart;
+    const end = contentField.selectionEnd;
+    const current = contentField.value;
+
+    const prefix = start > 0 && current[start - 1] !== '\n' ? '\n\n' : '';
+    const suffix = end < current.length && current[end] !== '\n' ? '\n\n' : '\n';
+
+    contentField.value =
+      current.slice(0, start) + prefix + text + suffix + current.slice(end);
+
+    const cursor = start + prefix.length + text.length + suffix.length;
+
+    contentField.focus();
+    contentField.setSelectionRange(cursor, cursor);
+
+    updateEditor();
+  }
+
+  function saveEditorSelection() {
+    savedSelectionStart = contentField.selectionStart;
+    savedSelectionEnd = contentField.selectionEnd;
+  }
+
+  function insertAtSavedSelection(text) {
+    const current = contentField.value;
+
+    contentField.value =
+      current.slice(0, savedSelectionStart) +
+      text +
+      current.slice(savedSelectionEnd);
+
+    const cursor = savedSelectionStart + text.length;
+
+    contentField.focus();
+    contentField.setSelectionRange(cursor, cursor);
+
+    updateEditor();
+  }
+
+  function openImageModal() {
+    saveEditorSelection();
+    document.querySelector('#editor-image-url').value = '';
+    document.querySelector('#editor-image-alt').value = '';
+    document.querySelector('#editor-image-caption').value = '';
+
+    imageModal.classList.remove('hidden');
+    imageModal.classList.add('flex');
+    document.querySelector('#editor-image-url').focus();
+  }
+
+  function closeImageModal() {
+    imageModal.classList.add('hidden');
+    imageModal.classList.remove('flex');
+  }
+
+  function openYoutubeModal() {
+    saveEditorSelection();
+    document.querySelector('#editor-youtube-url').value = '';
+
+    youtubeModal.classList.remove('hidden');
+    youtubeModal.classList.add('flex');
+    document.querySelector('#editor-youtube-url').focus();
+  }
+
+  function closeYoutubeModal() {
+    youtubeModal.classList.add('hidden');
+    youtubeModal.classList.remove('flex');
+  }
+
+  function extractYoutubeId(value) {
+    try {
+      const url = new URL(value);
+      let id = '';
+
+      if (url.hostname === 'youtu.be' || url.hostname === 'www.youtu.be') {
+        id = url.pathname.slice(1);
+      } else if (
+        url.hostname === 'youtube.com' ||
+        url.hostname === 'www.youtube.com' ||
+        url.hostname === 'm.youtube.com'
+      ) {
+        if (url.pathname === '/watch') {
+          id = url.searchParams.get('v') || '';
+        } else {
+          const match = url.pathname.match(/^\/(?:embed|shorts)\/([a-zA-Z0-9_-]{11})/);
+          id = match ? match[1] : '';
         }
-
-        updateSlugPreview();
-
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        document.body.style.overflow = 'hidden';
-        fields.title.focus();
       }
 
-      function closeModal() {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        document.body.style.overflow = '';
-      }
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    } catch {
+      return null;
+    }
+  }
 
-      function makeCell(value, className = '') {
-        const cell = document.createElement('td');
-        cell.className = `px-5 py-4 ${className}`;
-        cell.textContent = value || '—';
-        return cell;
-      }
+  document.querySelectorAll('[data-editor-action]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.editorAction;
 
-      function formatDate(value) {
-        if (!value) return '—';
+      switch (action) {
+        case 'h2':
+          insertBlock('## Your heading');
+          break;
+        case 'h3':
+          insertBlock('### Your subheading');
+          break;
+        case 'bold':
+          insertAtCursor('**', '**', 'Bold text');
+          break;
+        case 'italic':
+          insertAtCursor('*', '*', 'Italic text');
+          break;
+        case 'ul':
+          insertBlock('- First item\n- Second item\n- Third item');
+          break;
+        case 'ol':
+          insertBlock('1. First item\n2. Second item\n3. Third item');
+          break;
+        case 'quote':
+          insertBlock('> Write your quotation here.');
+          break;
+        case 'link': {
+          const url = window.prompt('Enter the link URL (https://...)');
+          if (!url) return;
 
-        const date = new Date(
-          value.includes('T') ? value : value.replace(' ', 'T') + 'Z'
-        );
-
-        if (Number.isNaN(date.getTime())) return value;
-
-        return date.toLocaleDateString(undefined, {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        });
-      }
-
-      function renderRows() {
-        const query = searchInput.value.trim().toLowerCase();
-        const selectedType = typeFilter.value;
-        const selectedStatus = statusFilter.value;
-
-        const filtered = articleItems.filter(item => {
-          const matchesQuery =
-            !query ||
-            (item.title || '').toLowerCase().includes(query) ||
-            (item.slug || '').toLowerCase().includes(query) ||
-            (item.excerpt || '').toLowerCase().includes(query);
-
-          const matchesType =
-            !selectedType || item.type === selectedType;
-
-          const published = Number(item.is_published) === 1;
-
-          const matchesStatus =
-            !selectedStatus ||
-            (selectedStatus === 'published' && published) ||
-            (selectedStatus === 'draft' && !published);
-
-          return matchesQuery && matchesType && matchesStatus;
-        });
-
-        list.replaceChildren();
-
-        filtered.forEach(item => {
-          const row = document.createElement('tr');
-          row.className = 'transition hover:bg-slate-800/50';
-
-          const titleCell = document.createElement('td');
-          titleCell.className = 'px-5 py-4';
-
-          const title = document.createElement('p');
-          title.className = 'max-w-xs truncate font-semibold text-white';
-          title.textContent = item.title || 'Untitled article';
-
-          const slug = document.createElement('p');
-          slug.className = 'mt-1 max-w-xs truncate text-xs text-slate-500';
-          slug.textContent = `/${item.slug || ''}`;
-
-          titleCell.append(title, slug);
-
-          const typeCell = document.createElement('td');
-          typeCell.className = 'px-5 py-4';
-
-          const typeBadge = document.createElement('span');
-          typeBadge.className = 'rounded-full bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-300';
-          typeBadge.textContent = typeLabels[item.type] || item.type || '—';
-          typeCell.append(typeBadge);
-
-          const softwareCell = makeCell(
-            item.software_name || '—',
-            'text-slate-400'
-          );
-
-          const statusCell = document.createElement('td');
-          statusCell.className = 'px-5 py-4';
-
-          const status = document.createElement('span');
-          const published = Number(item.is_published) === 1;
-
-          status.className = published
-            ? 'rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400'
-            : 'rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-400';
-
-          status.textContent = published ? 'Published' : 'Draft';
-          statusCell.append(status);
-
-          const dateCell = makeCell(
-            formatDate(item.published_at || item.created_at),
-            'whitespace-nowrap text-slate-400'
-          );
-
-          const actionsCell = document.createElement('td');
-          actionsCell.className = 'px-5 py-4 text-right whitespace-nowrap';
-
-          const edit = document.createElement('button');
-          edit.type = 'button';
-          edit.className = 'mr-3 text-xs font-semibold text-blue-400 hover:text-blue-300';
-          edit.textContent = 'Edit';
-          edit.addEventListener('click', () => openModal(item));
-
-          const remove = document.createElement('button');
-          remove.type = 'button';
-          remove.className = 'text-xs font-semibold text-red-400 hover:text-red-300';
-          remove.textContent = 'Delete';
-          remove.addEventListener('click', () => deleteArticle(item));
-
-          actionsCell.append(edit, remove);
-
-          row.append(
-            titleCell,
-            typeCell,
-            softwareCell,
-            statusCell,
-            dateCell,
-            actionsCell
-          );
-
-          list.append(row);
-        });
-
-        table.classList.toggle('hidden', filtered.length === 0);
-        empty.classList.toggle('hidden', filtered.length !== 0);
-
-        document.querySelector('#result-count').textContent =
-          `Showing ${filtered.length} of ${articleItems.length} articles`;
-      }
-
-      function updateStats() {
-        document.querySelector('#stat-total').textContent =
-          articleItems.length;
-
-        document.querySelector('#stat-published').textContent =
-          articleItems.filter(item => Number(item.is_published) === 1).length;
-
-        document.querySelector('#stat-drafts').textContent =
-          articleItems.filter(item => Number(item.is_published) !== 1).length;
-
-        document.querySelector('#stat-news').textContent =
-          articleItems.filter(item => item.type === 'news').length;
-      }
-
-      async function loadArticles() {
-        loading.classList.remove('hidden');
-        table.classList.add('hidden');
-        empty.classList.add('hidden');
-        hideError();
-
-        try {
-          const response = await fetch('/api/deboo/articles', {
-            credentials: 'same-origin',
-            cache: 'no-store',
-          });
-
-          if (response.status === 401) {
-            window.location.href = '/deboo/login';
+          try {
+            const parsed = new URL(url);
+            if (!['https:', 'http:'].includes(parsed.protocol)) {
+              window.alert('Please enter a valid HTTP or HTTPS URL.');
+              return;
+            }
+          } catch {
+            window.alert('Please enter a valid URL.');
             return;
           }
 
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.error || 'Could not load articles.');
-          }
-
-          articleItems = data.articles || [];
-          updateStats();
-          renderRows();
-        } catch (error) {
-          showError(error.message || 'An error occurred while loading articles.');
-        } finally {
-          loading.classList.add('hidden');
+          insertAtCursor('[', `](${url})`, 'Link text');
+          break;
         }
+        case 'table':
+          insertBlock(
+            '| Feature | Details | Price |\n| --- | --- | --- |\n| Feature 1 | Description | Free |\n| Feature 2 | Description | Pro |'
+          );
+          break;
+        case 'image':
+          openImageModal();
+          break;
+        case 'youtube':
+          openYoutubeModal();
+          break;
+      }
+    });
+  });
+
+  document.querySelector('#insert-image').addEventListener('click', () => {
+    const url = document.querySelector('#editor-image-url').value.trim();
+    const alt = document.querySelector('#editor-image-alt').value.trim();
+    const caption = document.querySelector('#editor-image-caption').value.trim();
+
+    if (!url || !alt) {
+      window.alert('Please enter an image URL and alternative text.');
+      return;
+    }
+
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'https:') {
+        window.alert('Image URLs must use HTTPS.');
+        return;
+      }
+    } catch {
+      window.alert('Please enter a valid image URL.');
+      return;
+    }
+
+    const safeAlt = alt.replace(/[\[\]\n\r]/g, ' ').trim();
+    const safeCaption = caption.replace(/["\n\r]/g, ' ').trim();
+
+    const markdown = `![${safeAlt}](${url}${safeCaption ? ` "${safeCaption}"` : ''})`;
+
+    insertAtSavedSelection(markdown);
+    closeImageModal();
+  });
+
+  document.querySelector('#cancel-image').addEventListener('click', closeImageModal);
+
+  document.querySelector('#insert-youtube').addEventListener('click', () => {
+    const url = document.querySelector('#editor-youtube-url').value.trim();
+    const videoId = extractYoutubeId(url);
+
+    if (!videoId) {
+      window.alert('Please enter a valid YouTube video URL.');
+      return;
+    }
+
+    insertAtSavedSelection(`https://www.youtube.com/watch?v=${videoId}`);
+    closeYoutubeModal();
+  });
+
+  document.querySelector('#cancel-youtube').addEventListener('click', closeYoutubeModal);
+
+  /* ==========================================
+     SAFE MARKDOWN PREVIEW
+  ========================================== */
+
+  function escapeHtml(value) {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function safeHttpUrl(value) {
+    try {
+      const url = new URL(value);
+      return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function renderInline(value) {
+    let text = escapeHtml(value);
+
+    text = text.replace(
+      /!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"([^"]*)")?\)/g,
+      (_, alt, url, caption) => {
+        const safe = safeHttpUrl(url);
+        if (!safe) return '';
+
+        return `<figure>
+          <img src="${escapeHtml(safe)}" alt="${alt}" loading="lazy">
+          ${caption ? `<figcaption>${caption}</figcaption>` : ''}
+        </figure>`;
+      }
+    );
+
+    text = text.replace(
+      /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+      (_, label, url) => {
+        const safe = safeHttpUrl(url);
+        return safe
+          ? `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">${label}</a>`
+          : label;
+      }
+    );
+
+    text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+    return text;
+  }
+
+  function renderMarkdown(source) {
+    const lines = source.replace(/\r\n/g, '\n').split('\n');
+    const output = [];
+
+    let paragraph = [];
+    let listType = null;
+    let tableRows = [];
+
+    function closeParagraph() {
+      if (paragraph.length) {
+        output.push(`<p>${renderInline(paragraph.join(' '))}</p>`);
+        paragraph = [];
+      }
+    }
+
+    function closeList() {
+      if (listType) {
+        output.push(`</${listType}>`);
+        listType = null;
+      }
+    }
+
+    function closeTable() {
+      if (!tableRows.length) return;
+
+      const rows = tableRows.filter(row =>
+        !/^\s*\|?[\s:-]+\|[\s|:-]*$/.test(row)
+      );
+
+      if (rows.length) {
+        output.push('<div class="table-wrap"><table>');
+
+        rows.forEach((row, index) => {
+          const cells = row
+            .trim()
+            .replace(/^\|/, '')
+            .replace(/\|$/, '')
+            .split('|')
+            .map(cell => cell.trim());
+
+          if (index === 0) {
+            output.push('<thead><tr>');
+            cells.forEach(cell => output.push(`<th>${renderInline(cell)}</th>`));
+            output.push('</tr></thead><tbody>');
+          } else {
+            output.push('<tr>');
+            cells.forEach(cell => output.push(`<td>${renderInline(cell)}</td>`));
+            output.push('</tr>');
+          }
+        });
+
+        output.push('</tbody></table></div>');
       }
 
-      async function deleteArticle(item) {
-        const confirmed = window.confirm(
-          `Delete "${item.title}"? This action cannot be undone.`
-        );
+      tableRows = [];
+    }
 
-        if (!confirmed) return;
+    for (const originalLine of lines) {
+      const line = originalLine.trim();
 
-        try {
-          const response = await fetch('/api/deboo/articles', {
-            method: 'DELETE',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: item.id }),
-          });
-
-          const data = await response.json();
-
-          if (response.status === 401) {
-            window.location.href = '/deboo/login';
-            return;
-          }
-
-          if (!response.ok) {
-            throw new Error(data.error || 'Could not delete article.');
-          }
-
-          await loadArticles();
-        } catch (error) {
-          window.alert(error.message || 'Delete failed.');
-        }
+      if (!line) {
+        closeParagraph();
+        closeList();
+        closeTable();
+        continue;
       }
 
-      form.addEventListener('submit', async event => {
-        event.preventDefault();
+      if (line.includes('|') && /^\|?.+\|.+\|?$/.test(line)) {
+        closeParagraph();
+        closeList();
+        tableRows.push(line);
+        continue;
+      } else {
+        closeTable();
+      }
 
-        formError.classList.add('hidden');
-        saveButton.disabled = true;
-        saveButton.textContent = 'Saving...';
+      const youtubeId = extractYoutubeId(line);
 
-        const payload = {
-          id: fields.id.value || undefined,
-          title: fields.title.value.trim(),
-          type: fields.type.value,
-          software_id: fields.software_id.value,
-          excerpt: fields.excerpt.value.trim(),
-          content: fields.content.value,
-          cover_image_url: fields.cover_image_url.value.trim(),
-          seo_title: fields.seo_title.value.trim(),
-          meta_description: fields.meta_description.value.trim(),
-          is_published: fields.is_published.checked,
-        };
+      if (youtubeId) {
+        closeParagraph();
+        closeList();
 
-        try {
-          const response = await fetch('/api/deboo/articles', {
-            method: payload.id ? 'PUT' : 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
+        output.push(`
+          <div class="video">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/${youtubeId}"
+              title="YouTube video"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen>
+            </iframe>
+          </div>
+        `);
+        continue;
+      }
 
-          const data = await response.json();
+      const heading = line.match(/^(#{1,3})\s+(.+)$/);
 
-          if (response.status === 401) {
-            window.location.href = '/deboo/login';
-            return;
-          }
+      if (heading) {
+        closeParagraph();
+        closeList();
 
-          if (!response.ok) {
-            throw new Error(data.error || 'Could not save article.');
-          }
+        const level = heading[1].length + 1;
+        output.push(`<h${level}>${renderInline(heading[2])}</h${level}>`);
+        continue;
+      }
 
-          closeModal();
-          await loadArticles();
-        } catch (error) {
-          formError.textContent = error.message || 'Could not save article.';
-          formError.classList.remove('hidden');
-        } finally {
-          saveButton.disabled = false;
-          saveButton.textContent = 'Save article';
+      const unordered = line.match(/^[-*]\s+(.+)$/);
+      const ordered = line.match(/^\d+\.\s+(.+)$/);
+
+      if (unordered || ordered) {
+        closeParagraph();
+
+        const type = unordered ? 'ul' : 'ol';
+
+        if (listType !== type) {
+          closeList();
+          output.push(`<${type}>`);
+          listType = type;
         }
+
+        output.push(`<li>${renderInline((unordered || ordered)[1])}</li>`);
+        continue;
+      }
+
+      const quote = line.match(/^>\s*(.*)$/);
+
+      if (quote) {
+        closeParagraph();
+        closeList();
+        output.push(`<blockquote>${renderInline(quote[1])}</blockquote>`);
+        continue;
+      }
+
+      closeList();
+      paragraph.push(line);
+    }
+
+    closeParagraph();
+    closeList();
+    closeTable();
+
+    return output.join('\n');
+  }
+
+  function updatePreview() {
+    const html = renderMarkdown(contentField.value);
+
+    const previewDocument = `
+      <!doctype html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+          * { box-sizing: border-box; }
+          body {
+            font-family: Arial, sans-serif;
+            color: #374151;
+            line-height: 1.8;
+            padding: 28px;
+            max-width: 900px;
+            margin: auto;
+            overflow-wrap: anywhere;
+          }
+          h2 { font-size: 28px; color: #111827; margin: 36px 0 14px; }
+          h3 { font-size: 22px; color: #1f2937; margin: 28px 0 12px; }
+          p { margin: 0 0 20px; }
+          a { color: #2563eb; }
+          ul, ol { padding-left: 25px; margin: 16px 0 24px; }
+          li { margin-bottom: 8px; }
+          blockquote {
+            border-left: 4px solid #3b82f6;
+            background: #f8fafc;
+            padding: 15px 20px;
+            margin: 24px 0;
+          }
+          figure { margin: 28px 0; }
+          figure img { display: block; width: 100%; height: auto; border-radius: 10px; }
+          figcaption { text-align: center; color: #64748b; font-size: 13px; margin-top: 8px; }
+          .video {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            margin: 28px 0;
+            background: #f1f5f9;
+            border-radius: 10px;
+            overflow: hidden;
+          }
+          .video iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+          }
+          .table-wrap { overflow-x: auto; margin: 25px 0; }
+          table { border-collapse: collapse; width: 100%; min-width: 450px; }
+          th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; }
+          th { background: #f1f5f9; color: #111827; }
+          code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; }
+        </style>
+      </head>
+      <body>${html || '<p>Your article preview will appear here.</p>'}</body>
+      </html>
+    `;
+
+    document.querySelector('#article-preview').srcdoc = previewDocument;
+  }
+
+  function updateWordCount() {
+    const text = contentField.value.trim();
+    const words = text ? text.split(/\s+/).length : 0;
+
+    document.querySelector('#content-word-count').textContent =
+      `${words} words`;
+  }
+
+  function updateSeoCounters() {
+    const title = fields.seo_title.value;
+    const description = fields.meta_description.value;
+
+    document.querySelector('#seo-title-count').textContent =
+      `${title.length} characters`;
+
+    document.querySelector('#seo-description-count').textContent =
+      `${description.length} / 160 characters recommended`;
+  }
+
+  function updateSeoPreview() {
+    const title =
+      fields.seo_title.value.trim() ||
+      fields.title.value.trim() ||
+      'Your article title';
+
+    const description =
+      fields.meta_description.value.trim() ||
+      fields.excerpt.value.trim() ||
+      'Your meta description will appear here.';
+
+    document.querySelector('#seo-preview-title').textContent = title;
+    document.querySelector('#seo-preview-description').textContent = description;
+
+    const slug = slugify(fields.title.value || 'article');
+    document.querySelector('#seo-preview-url').textContent =
+      `freeprolab.com/${fields.type.value}/${slug}`;
+  }
+
+  function updateCoverPreview() {
+    const url = fields.cover_image_url.value.trim();
+    const wrapper = document.querySelector('#cover-preview-wrap');
+    const image = document.querySelector('#cover-preview');
+
+    if (!url) {
+      wrapper.classList.add('hidden');
+      image.removeAttribute('src');
+      return;
+    }
+
+    try {
+      const parsed = new URL(url);
+
+      if (parsed.protocol !== 'https:') {
+        wrapper.classList.add('hidden');
+        return;
+      }
+
+      image.src = parsed.href;
+      wrapper.classList.remove('hidden');
+    } catch {
+      wrapper.classList.add('hidden');
+    }
+  }
+
+  function updateEditor() {
+    updateWordCount();
+    updatePreview();
+  }
+
+  /* ==========================================
+     FORM SUBMISSION
+  ========================================== */
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    formError.classList.add('hidden');
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving...';
+
+    const payload = {
+      id: fields.id.value || undefined,
+      title: fields.title.value.trim(),
+      type: fields.type.value,
+      software_id: fields.software_id.value,
+      excerpt: fields.excerpt.value.trim(),
+      content: fields.content.value,
+      cover_image_url: fields.cover_image_url.value.trim(),
+      seo_title: fields.seo_title.value.trim(),
+      meta_description: fields.meta_description.value.trim(),
+      is_published: fields.is_published.checked,
+    };
+
+    try {
+      const response = await fetch('/api/deboo/articles', {
+        method: payload.id ? 'PUT' : 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
 
-      document.querySelector('#add-article')
-        .addEventListener('click', () => openModal());
+      const data = await response.json();
 
-      document.querySelector('#empty-add')
-        .addEventListener('click', () => openModal());
+      if (response.status === 401) {
+        window.location.href = '/deboo/login';
+        return;
+      }
 
-      document.querySelector('#close-modal')
-        .addEventListener('click', closeModal);
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not save article.');
+      }
 
-      document.querySelector('#cancel-modal')
-        .addEventListener('click', closeModal);
+      closeModal();
+      await loadArticles();
+    } catch (error) {
+      formError.textContent = error.message || 'Could not save article.';
+      formError.classList.remove('hidden');
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = 'Save article';
+    }
+  });
 
-      document.querySelector('#refresh-articles')
-        .addEventListener('click', loadArticles);
+  /* ==========================================
+     EVENTS
+  ========================================== */
 
-      fields.title.addEventListener('input', updateSlugPreview);
+  document.querySelector('#add-article')
+    .addEventListener('click', () => openModal());
 
-      searchInput.addEventListener('input', renderRows);
-      typeFilter.addEventListener('change', renderRows);
-      statusFilter.addEventListener('change', renderRows);
+  document.querySelector('#empty-add')
+    .addEventListener('click', () => openModal());
 
-      modal.addEventListener('click', event => {
-        if (event.target === modal) closeModal();
-      });
+  document.querySelector('#close-modal')
+    .addEventListener('click', closeModal);
 
-      document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
-          closeModal();
-        }
-      });
+  document.querySelector('#cancel-modal')
+    .addEventListener('click', closeModal);
 
-      loadArticles();
-    </script>
-  </body>
+  document.querySelector('#refresh-articles')
+    .addEventListener('click', loadArticles);
+
+  document.querySelector('#refresh-preview')
+    .addEventListener('click', updatePreview);
+
+  fields.title.addEventListener('input', updateSlugPreview);
+  fields.type.addEventListener('change', updateSeoPreview);
+  fields.excerpt.addEventListener('input', updateSeoPreview);
+
+  fields.seo_title.addEventListener('input', () => {
+    updateSeoCounters();
+    updateSeoPreview();
+  });
+
+  fields.meta_description.addEventListener('input', () => {
+    updateSeoCounters();
+    updateSeoPreview();
+  });
+
+  fields.cover_image_url.addEventListener('input', updateCoverPreview);
+
+  contentField.addEventListener('input', updateEditor);
+
+  searchInput.addEventListener('input', renderRows);
+  typeFilter.addEventListener('change', renderRows);
+  statusFilter.addEventListener('change', renderRows);
+
+  modal.addEventListener('click', event => {
+    if (event.target === modal) closeModal();
+  });
+
+  imageModal.addEventListener('click', event => {
+    if (event.target === imageModal) closeImageModal();
+  });
+
+  youtubeModal.addEventListener('click', event => {
+    if (event.target === youtubeModal) closeYoutubeModal();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      if (!imageModal.classList.contains('hidden')) {
+        closeImageModal();
+      } else if (!youtubeModal.classList.contains('hidden')) {
+        closeYoutubeModal();
+      } else if (!modal.classList.contains('hidden')) {
+        closeModal();
+      }
+    }
+  });
+
+  loadArticles();
+</script>
+</body>
 </html>
