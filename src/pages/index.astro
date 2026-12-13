@@ -1,6 +1,6 @@
 
 ---
-import '../styles/global.css';
+import Layout from '../layouts/Layout.astro';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
@@ -77,471 +77,759 @@ const getArticles = (type: string) =>
   articles.filter((article) => article.type === type).slice(0, 4);
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Discover the best software tools, free alternatives, comparisons, useful websites and practical guides with FreeProLab."
-    />
-    <meta name="robots" content="index, follow" />
-    <link
-      rel="canonical"
-      href="https://freeprolab.moudewnahmd.workers.dev/"
-    />
-    <title>FreeProLab - Discover the Best Software and Free Tools</title>
-  </head>
+<Layout
+  title="FreeProLab - Discover the Best Software and Free Tools"
+  description="Discover the best software tools, free alternatives, comparisons, useful websites and practical guides with FreeProLab."
+>
+  <section class="hero-section">
+    <div class="hero-content">
+      <span class="hero-label">Discover smarter tools</span>
 
-  <body class="min-h-screen bg-slate-950 text-white">
-    <header class="border-b border-white/10 bg-slate-950">
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
-        <a href="/" class="flex items-center gap-3">
-          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-xl font-black">
-            F
-          </span>
-          <span class="text-xl font-bold tracking-tight">FreeProLab</span>
-        </a>
+      <h1>{config.hero_title}</h1>
 
-        <nav class="hidden items-center gap-6 text-sm text-slate-300 md:flex">
-          <a href="/" class="text-blue-400">Home</a>
-          <a href="/get-pro" class="transition hover:text-white">Get Pro</a>
-          <a href="/alternatives" class="transition hover:text-white">Alternatives</a>
-          <a href="/compare" class="transition hover:text-white">Compare</a>
-          <a href="/best-sites" class="transition hover:text-white">Best Sites</a>
-          <a href="/guides" class="transition hover:text-white">Guides</a>
-          <a href="/news" class="transition hover:text-white">News</a>
-        </nav>
+      <p class="hero-description">
+        {config.hero_description}
+      </p>
 
-        <a
-          href="/get-pro"
-          class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold transition hover:bg-blue-500 md:hidden"
-        >
-          Explore
-        </a>
-      </div>
-    </header>
-
-    <main>
-      <!-- HERO AND SEARCH -->
-      <section class="relative overflow-hidden border-b border-white/10">
-        <div class="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-slate-950 to-violet-600/10"></div>
-
-        <div class="relative mx-auto max-w-5xl px-5 py-24 text-center sm:py-32">
-          <span class="inline-flex rounded-full border border-blue-400/20 bg-blue-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-blue-300">
-            Discover smarter tools
-          </span>
-
-          <h1 class="mx-auto mt-7 max-w-4xl text-4xl font-black leading-tight tracking-tight sm:text-6xl">
-            {config.hero_title}
-          </h1>
-
-          <p class="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-400 sm:text-lg">
-            {config.hero_description}
-          </p>
-
-          <div class="mx-auto mt-10 max-w-2xl">
-            <div class="flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900 p-2 shadow-2xl shadow-blue-950/30">
-              <span class="pl-3 text-xl text-slate-500">⌕</span>
-              <input
-                id="site-search"
-                type="search"
-                placeholder={config.search_placeholder}
-                class="min-w-0 flex-1 bg-transparent py-3 text-sm text-white outline-none placeholder:text-slate-500"
-              />
-              <button
-                id="search-button"
-                type="button"
-                class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold transition hover:bg-blue-500"
-              >
-                Search
-              </button>
-            </div>
-            <p class="mt-3 text-xs text-slate-500">
-              Search software and published articles.
-            </p>
-          </div>
-
-          <div class="mt-10 flex flex-wrap justify-center gap-3 text-sm">
-            <a
-              href="/get-pro"
-              class="rounded-xl bg-blue-600 px-5 py-3 font-semibold transition hover:bg-blue-500"
-            >
-              Explore Get Pro
-            </a>
-            <a
-              href="/alternatives"
-              class="rounded-xl border border-white/15 bg-white/5 px-5 py-3 font-semibold transition hover:bg-white/10"
-            >
-              Find Free Alternatives
-            </a>
-          </div>
+      <div class="search-wrapper">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input
+            id="site-search"
+            type="search"
+            placeholder={config.search_placeholder}
+            aria-label="Search software and articles"
+          />
+          <button id="search-button" type="button">Search</button>
         </div>
-      </section>
-
-      <!-- SEARCH RESULTS -->
-      <section
-        id="search-results"
-        class="mx-auto hidden max-w-7xl px-5 py-12"
-      >
-        <h2 class="mb-5 text-2xl font-bold">Search results</h2>
-        <div
-          id="search-results-list"
-          class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        ></div>
-        <p id="no-results" class="hidden text-slate-400">
-          No results found. Try another search.
+        <p class="search-hint">
+          Search software, tools, alternatives and useful guides.
         </p>
-      </section>
-
-      <!-- GET PRO -->
-      {config.show_get_pro && (
-        <section class="mx-auto max-w-7xl px-5 py-16">
-          <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p class="text-sm font-semibold uppercase tracking-wider text-blue-400">
-                Premium tools
-              </p>
-              <h2 class="mt-2 text-3xl font-bold">Get Pro</h2>
-              <p class="mt-2 text-slate-400">
-                Explore popular software and discover premium options.
-              </p>
-            </div>
-            <a
-              href="/get-pro"
-              class="text-sm font-semibold text-blue-400 hover:text-blue-300"
-            >
-              Explore all tools →
-            </a>
-          </div>
-
-          <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {software.slice(0, 8).map((item) => (
-              <article
-                class="search-item rounded-2xl border border-white/10 bg-slate-900 p-5 transition hover:-translate-y-1 hover:border-blue-500/40"
-                data-search={`${item.name} ${item.short_description ?? ''}`}
-              >
-                <div class="flex items-center gap-3">
-                  {item.logo_url ? (
-                    <img
-                      src={item.logo_url}
-                      alt={item.name}
-                      loading="lazy"
-                      class="h-12 w-12 rounded-xl bg-white/5 object-contain p-1"
-                    />
-                  ) : (
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/15 text-xl font-bold text-blue-300">
-                      {item.name.charAt(0)}
-                    </div>
-                  )}
-
-                  <div>
-                    <h3 class="font-bold">{item.name}</h3>
-                    <p class="text-xs text-slate-500">
-                      {item.pricing || 'Software tool'}
-                    </p>
-                  </div>
-                </div>
-
-                <p class="mt-4 min-h-12 text-sm leading-6 text-slate-400">
-                  {item.short_description ||
-                    'Discover this software and its features.'}
-                </p>
-
-                <div class="mt-5 flex flex-wrap gap-2">
-                  <a
-                    href={`/get-pro/${item.slug}-free`}
-                    class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold hover:bg-blue-500"
-                  >
-                    Get Pro
-                  </a>
-                  <a
-                    href={`/alternatives/${item.slug}`}
-                    class="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/5"
-                  >
-                    Free Similar
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <!-- ALTERNATIVES -->
-      {config.show_alternatives && (
-        <section class="border-y border-white/10 bg-slate-900/40">
-          <div class="mx-auto max-w-7xl px-5 py-16">
-            <div class="mb-8 flex items-end justify-between gap-4">
-              <div>
-                <p class="text-sm font-semibold uppercase tracking-wider text-emerald-400">
-                  Save money
-                </p>
-                <h2 class="mt-2 text-3xl font-bold">Free Alternatives</h2>
-                <p class="mt-2 text-slate-400">
-                  Find free alternatives to the tools you already know.
-                </p>
-              </div>
-              <a
-                href="/alternatives"
-                class="text-sm font-semibold text-emerald-400"
-              >
-                View all →
-              </a>
-            </div>
-
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {getArticles('alternatives').map((article) => (
-                <a
-                  href={`/alternatives/${article.slug}`}
-                  class="search-item rounded-2xl border border-white/10 bg-slate-900 p-5 transition hover:border-emerald-400/40"
-                  data-search={`${article.title} ${article.excerpt ?? ''}`}
-                >
-                  <h3 class="font-bold">{article.title}</h3>
-                  <p class="mt-3 text-sm leading-6 text-slate-400">
-                    {article.excerpt || 'Discover this alternative.'}
-                  </p>
-                  <span class="mt-5 inline-block text-sm font-semibold text-emerald-400">
-                    Read more →
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <!-- COMPARE -->
-      {config.show_compare && (
-        <section class="mx-auto max-w-7xl px-5 py-16">
-          <div class="mb-8 flex items-end justify-between gap-4">
-            <div>
-              <p class="text-sm font-semibold uppercase tracking-wider text-violet-400">
-                Make the right choice
-              </p>
-              <h2 class="mt-2 text-3xl font-bold">Compare Tools</h2>
-              <p class="mt-2 text-slate-400">
-                Understand the differences before choosing your next tool.
-              </p>
-            </div>
-            <a
-              href="/compare"
-              class="text-sm font-semibold text-violet-400"
-            >
-              View all →
-            </a>
-          </div>
-
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {getArticles('compare').map((article) => (
-              <a
-                href={`/compare/${article.slug}`}
-                class="search-item rounded-2xl border border-white/10 bg-slate-900 p-5 hover:border-violet-400/40"
-                data-search={`${article.title} ${article.excerpt ?? ''}`}
-              >
-                <h3 class="font-bold">{article.title}</h3>
-                <p class="mt-3 text-sm leading-6 text-slate-400">
-                  {article.excerpt || 'Read this comparison.'}
-                </p>
-                <span class="mt-5 inline-block text-sm font-semibold text-violet-400">
-                  Compare →
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <!-- BEST SITES -->
-      {config.show_best_sites && (
-        <section class="border-y border-white/10 bg-slate-900/40">
-          <div class="mx-auto max-w-7xl px-5 py-16">
-            <h2 class="text-3xl font-bold">Best Sites</h2>
-            <p class="mt-2 text-slate-400">
-              Discover useful websites and online resources.
-            </p>
-
-            <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {getArticles('best-sites').map((article) => (
-                <a
-                  href={`/best-sites/${article.slug}`}
-                  class="search-item rounded-2xl border border-white/10 bg-slate-900 p-5 hover:border-blue-400/40"
-                  data-search={`${article.title} ${article.excerpt ?? ''}`}
-                >
-                  <h3 class="font-bold">{article.title}</h3>
-                  <p class="mt-3 text-sm leading-6 text-slate-400">
-                    {article.excerpt || 'Explore this website.'}
-                  </p>
-                  <span class="mt-5 inline-block text-sm font-semibold text-blue-400">
-                    Discover →
-                  </span>
-                </a>
-              ))}
-            </div>
-
-            <a
-              href="/best-sites"
-              class="mt-6 inline-block text-sm font-semibold text-blue-400"
-            >
-              Explore all best sites →
-            </a>
-          </div>
-        </section>
-      )}
-
-      <!-- GUIDES -->
-      {config.show_guides && (
-        <section class="mx-auto max-w-7xl px-5 py-16">
-          <h2 class="text-3xl font-bold">Guides & Tutorials</h2>
-          <p class="mt-2 text-slate-400">
-            Practical guides to help you use software more effectively.
-          </p>
-
-          <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {getArticles('guides').map((article) => (
-              <a
-                href={`/guides/${article.slug}`}
-                class="search-item rounded-2xl border border-white/10 bg-slate-900 p-5 hover:border-blue-400/40"
-                data-search={`${article.title} ${article.excerpt ?? ''}`}
-              >
-                <h3 class="font-bold">{article.title}</h3>
-                <p class="mt-3 text-sm leading-6 text-slate-400">
-                  {article.excerpt || 'Read this practical guide.'}
-                </p>
-                <span class="mt-5 inline-block text-sm font-semibold text-blue-400">
-                  Read guide →
-                </span>
-              </a>
-            ))}
-          </div>
-
-          <a
-            href="/guides"
-            class="mt-6 inline-block text-sm font-semibold text-blue-400"
-          >
-            Explore all guides →
-          </a>
-        </section>
-      )}
-
-      <!-- NEWS -->
-      {config.show_news && (
-        <section class="border-y border-white/10 bg-slate-900/40">
-          <div class="mx-auto max-w-7xl px-5 py-16">
-            <h2 class="text-3xl font-bold">Latest News</h2>
-            <p class="mt-2 text-slate-400">
-              Stay up to date with software and technology news.
-            </p>
-
-            <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {getArticles('news').map((article) => (
-                <a
-                  href={`/news/${article.slug}`}
-                  class="search-item overflow-hidden rounded-2xl border border-white/10 bg-slate-900 transition hover:border-blue-400/40"
-                  data-search={`${article.title} ${article.excerpt ?? ''}`}
-                >
-                  {article.cover_image_url && (
-                    <img
-                      src={article.cover_image_url}
-                      alt={article.title}
-                      loading="lazy"
-                      class="h-44 w-full object-cover"
-                    />
-                  )}
-
-                  <div class="p-5">
-                    <h3 class="font-bold">{article.title}</h3>
-                    <p class="mt-3 text-sm leading-6 text-slate-400">
-                      {article.excerpt || 'Read the latest news.'}
-                    </p>
-                    <span class="mt-5 inline-block text-sm font-semibold text-blue-400">
-                      Read news →
-                    </span>
-                  </div>
-                </a>
-              ))}
-            </div>
-
-            <a
-              href="/news"
-              class="mt-6 inline-block text-sm font-semibold text-blue-400"
-            >
-              Explore all news →
-            </a>
-          </div>
-        </section>
-      )}
-    </main>
-
-    <footer class="border-t border-white/10 bg-slate-950">
-      <div class="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-5 py-8 text-sm text-slate-500 sm:flex-row">
-        <p>© {new Date().getFullYear()} FreeProLab. All rights reserved.</p>
-        <p>Discover tools. Compare options. Work smarter.</p>
       </div>
-    </footer>
 
-    <script>
-      const searchInput =
-        document.querySelector<HTMLInputElement>('#site-search');
+      <div class="hero-actions">
+        <a href="/get-pro" class="primary-button">Explore Get Pro</a>
+        <a href="/alternatives" class="secondary-button">
+          Find Free Alternatives
+        </a>
+      </div>
+    </div>
+  </section>
 
-      const searchButton =
-        document.querySelector<HTMLButtonElement>('#search-button');
+  <section id="search-results" class="content-section search-results hidden">
+    <div class="section-heading">
+      <div>
+        <span class="section-eyebrow">Search</span>
+        <h2>Search results</h2>
+      </div>
+    </div>
 
-      const resultsSection =
-        document.querySelector<HTMLElement>('#search-results');
+    <div id="search-results-list" class="content-grid"></div>
 
-      const resultsList =
-        document.querySelector<HTMLElement>('#search-results-list');
+    <p id="no-results" class="no-results hidden">
+      No results found. Try another search.
+    </p>
+  </section>
 
-      const noResults =
-        document.querySelector<HTMLElement>('#no-results');
+  {config.show_get_pro && (
+    <section class="content-section">
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow">Premium tools</span>
+          <h2>Get Pro</h2>
+          <p>Explore popular software and discover premium options.</p>
+        </div>
+        <a href="/get-pro" class="section-link">Explore all tools →</a>
+      </div>
 
-      function runSearch() {
-        if (!searchInput || !resultsSection || !resultsList || !noResults) {
-          return;
-        }
+      <div class="content-grid software-grid">
+        {software.slice(0, 8).map((item) => (
+          <article
+            class="content-card search-item"
+            data-search={`${item.name} ${item.short_description ?? ''}`}
+          >
+            <div class="software-heading">
+              {item.logo_url ? (
+                <img
+                  src={item.logo_url}
+                  alt={item.name}
+                  loading="lazy"
+                  class="software-logo"
+                />
+              ) : (
+                <div class="software-placeholder">
+                  {item.name.charAt(0)}
+                </div>
+              )}
 
-        const query = searchInput.value.trim().toLowerCase();
+              <div>
+                <h3>{item.name}</h3>
+                <span class="software-pricing">
+                  {item.pricing || 'Software tool'}
+                </span>
+              </div>
+            </div>
 
-        if (!query) {
-          resultsSection.classList.add('hidden');
-          return;
-        }
+            <p class="card-description">
+              {item.short_description ||
+                'Discover this software and its features.'}
+            </p>
 
-        const matches = Array.from(
-          document.querySelectorAll<HTMLElement>('.search-item')
-        ).filter((item) =>
-          (item.dataset.search || '').toLowerCase().includes(query)
-        );
+            <div class="card-actions">
+              <a
+                href={`/get-pro/${item.slug}-free`}
+                class="small-primary-button"
+              >
+                Get Pro
+              </a>
+              <a
+                href={`/alternatives/${item.slug}`}
+                class="small-secondary-button"
+              >
+                Free Similar
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
 
-        resultsList.innerHTML = '';
+  {config.show_alternatives && (
+    <section class="alternate-section">
+      <div class="content-section">
+        <div class="section-heading">
+          <div>
+            <span class="section-eyebrow">Save money</span>
+            <h2>Free Alternatives</h2>
+            <p>Find free alternatives to the tools you already know.</p>
+          </div>
+          <a href="/alternatives" class="section-link">View all →</a>
+        </div>
 
-        matches.forEach((item) => {
-          const card =
-            item.tagName === 'A'
-              ? item
-              : item.cloneNode(true) as HTMLElement;
+        <div class="content-grid">
+          {getArticles('alternatives').map((article) => (
+            <a
+              href={`/alternatives/${article.slug}`}
+              class="content-card search-item"
+              data-search={`${article.title} ${article.excerpt ?? ''}`}
+            >
+              <h3>{article.title}</h3>
+              <p class="card-description">
+                {article.excerpt || 'Discover this alternative.'}
+              </p>
+              <span class="card-link">Read more →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
-          resultsList.appendChild(card.cloneNode(true));
-        });
+  {config.show_compare && (
+    <section class="content-section">
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow">Make the right choice</span>
+          <h2>Compare Tools</h2>
+          <p>Understand the differences before choosing your next tool.</p>
+        </div>
+        <a href="/compare" class="section-link">View all →</a>
+      </div>
 
-        noResults.classList.toggle('hidden', matches.length > 0);
-        resultsSection.classList.remove('hidden');
+      <div class="content-grid">
+        {getArticles('compare').map((article) => (
+          <a
+            href={`/compare/${article.slug}`}
+            class="content-card search-item"
+            data-search={`${article.title} ${article.excerpt ?? ''}`}
+          >
+            <h3>{article.title}</h3>
+            <p class="card-description">
+              {article.excerpt || 'Read this comparison.'}
+            </p>
+            <span class="card-link">Compare →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 
-        resultsSection.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
+  {config.show_best_sites && (
+    <section class="alternate-section">
+      <div class="content-section">
+        <div class="section-heading">
+          <div>
+            <span class="section-eyebrow">Useful resources</span>
+            <h2>Best Sites</h2>
+            <p>Discover useful websites and online resources.</p>
+          </div>
+          <a href="/best-sites" class="section-link">View all →</a>
+        </div>
+
+        <div class="content-grid">
+          {getArticles('best-sites').map((article) => (
+            <a
+              href={`/best-sites/${article.slug}`}
+              class="content-card search-item"
+              data-search={`${article.title} ${article.excerpt ?? ''}`}
+            >
+              <h3>{article.title}</h3>
+              <p class="card-description">
+                {article.excerpt || 'Explore this website.'}
+              </p>
+              <span class="card-link">Discover →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {config.show_guides && (
+    <section class="content-section">
+      <div class="section-heading">
+        <div>
+          <span class="section-eyebrow">Learn and improve</span>
+          <h2>Guides &amp; Tutorials</h2>
+          <p>Practical guides to help you use software more effectively.</p>
+        </div>
+        <a href="/guides" class="section-link">View all →</a>
+      </div>
+
+      <div class="content-grid">
+        {getArticles('guides').map((article) => (
+          <a
+            href={`/guides/${article.slug}`}
+            class="content-card search-item"
+            data-search={`${article.title} ${article.excerpt ?? ''}`}
+          >
+            <h3>{article.title}</h3>
+            <p class="card-description">
+              {article.excerpt || 'Read this practical guide.'}
+            </p>
+            <span class="card-link">Read guide →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {config.show_news && (
+    <section class="alternate-section">
+      <div class="content-section">
+        <div class="section-heading">
+          <div>
+            <span class="section-eyebrow">Stay informed</span>
+            <h2>Latest News</h2>
+            <p>Stay up to date with software and technology news.</p>
+          </div>
+          <a href="/news" class="section-link">View all →</a>
+        </div>
+
+        <div class="content-grid news-grid">
+          {getArticles('news').map((article) => (
+            <a
+              href={`/news/${article.slug}`}
+              class="content-card news-card search-item"
+              data-search={`${article.title} ${article.excerpt ?? ''}`}
+            >
+              {article.cover_image_url && (
+                <img
+                  src={article.cover_image_url}
+                  alt={article.title}
+                  loading="lazy"
+                  class="news-image"
+                />
+              )}
+
+              <div class="news-card-content">
+                <h3>{article.title}</h3>
+                <p class="card-description">
+                  {article.excerpt || 'Read the latest news.'}
+                </p>
+                <span class="card-link">Read news →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <script>
+    const searchInput =
+      document.querySelector<HTMLInputElement>('#site-search');
+
+    const searchButton =
+      document.querySelector<HTMLButtonElement>('#search-button');
+
+    const resultsSection =
+      document.querySelector<HTMLElement>('#search-results');
+
+    const resultsList =
+      document.querySelector<HTMLElement>('#search-results-list');
+
+    const noResults =
+      document.querySelector<HTMLElement>('#no-results');
+
+    function runSearch() {
+      if (!searchInput || !resultsSection || !resultsList || !noResults) {
+        return;
       }
 
-      searchButton?.addEventListener('click', runSearch);
+      const query = searchInput.value.trim().toLowerCase();
 
-      searchInput?.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-          runSearch();
-        }
+      if (!query) {
+        resultsSection.classList.add('hidden');
+        return;
+      }
+
+      const matches = Array.from(
+        document.querySelectorAll<HTMLElement>('.search-item')
+      ).filter((item) =>
+        (item.dataset.search || '').toLowerCase().includes(query)
+      );
+
+      resultsList.innerHTML = '';
+
+      matches.forEach((item) => {
+        const card = item.cloneNode(true) as HTMLElement;
+        resultsList.appendChild(card);
       });
-    </script>
-  </body>
-</html>
+
+      noResults.classList.toggle('hidden', matches.length > 0);
+      resultsSection.classList.remove('hidden');
+
+      resultsSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
+
+    searchButton?.addEventListener('click', runSearch);
+
+    searchInput?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        runSearch();
+      }
+    });
+  </script>
+
+  <style>
+    .hero-section {
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .hero-content {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 105px 24px 100px;
+      text-align: center;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      padding: 9px 16px;
+      border: 1px solid #dbeafe;
+      border-radius: 30px;
+      background: #eff6ff;
+      color: #2563eb;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero-content h1 {
+      max-width: 850px;
+      margin: 28px auto 0;
+      color: #172033;
+      font-size: clamp(36px, 5vw, 58px);
+      font-weight: 850;
+      line-height: 1.12;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-description {
+      max-width: 680px;
+      margin: 22px auto 0;
+      color: #64748b;
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    .search-wrapper {
+      max-width: 720px;
+      margin: 38px auto 0;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 9px 8px 18px;
+      border: 1px solid #dbe1ea;
+      border-radius: 15px;
+      background: #ffffff;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .search-icon {
+      color: #94a3b8;
+      font-size: 25px;
+    }
+
+    .search-box input {
+      min-width: 0;
+      flex: 1;
+      padding: 13px 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: #172033;
+      font-size: 14px;
+    }
+
+    .search-box input::placeholder {
+      color: #94a3b8;
+    }
+
+    .search-box button,
+    .primary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .search-box button {
+      padding: 13px 23px;
+    }
+
+    .search-box button:hover,
+    .primary-button:hover {
+      background: #1d4ed8;
+    }
+
+    .search-hint {
+      margin-top: 12px;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .primary-button,
+    .secondary-button {
+      padding: 14px 21px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .secondary-button {
+      border: 1px solid #dbe1ea;
+      background: #ffffff;
+      color: #334155;
+      transition: border 0.2s ease, background 0.2s ease;
+    }
+
+    .secondary-button:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .content-section {
+      width: min(1200px, 92%);
+      margin: 0 auto;
+      padding: 68px 0;
+    }
+
+    .alternate-section {
+      border-top: 1px solid #edf0f4;
+      border-bottom: 1px solid #edf0f4;
+      background: #f8fafc;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .section-eyebrow {
+      color: #2563eb;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .section-heading h2 {
+      margin: 8px 0 0;
+      color: #172033;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .section-heading p {
+      margin: 9px 0 0;
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .section-link {
+      flex-shrink: 0;
+      color: #2563eb;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .section-link:hover,
+    .card-link:hover {
+      color: #1d4ed8;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .software-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .content-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      padding: 21px;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #172033;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .content-card:hover {
+      transform: translateY(-3px);
+      border-color: #bfdbfe;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+
+    .content-card h3 {
+      margin: 0;
+      color: #172033;
+      font-size: 16px;
+      font-weight: 750;
+      line-height: 1.5;
+    }
+
+    .software-heading {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .software-heading h3 {
+      margin: 0;
+    }
+
+    .software-logo,
+    .software-placeholder {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      object-fit: contain;
+      background: #f1f5f9;
+    }
+
+    .software-logo {
+      padding: 5px;
+    }
+
+    .software-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2563eb;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .software-pricing {
+      display: block;
+      margin-top: 4px;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    .card-description {
+      margin: 13px 0 0;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .software-grid .card-description {
+      min-height: 47px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 19px;
+    }
+
+    .small-primary-button,
+    .small-secondary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .small-primary-button {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .small-primary-button:hover {
+      background: #1d4ed8;
+    }
+
+    .small-secondary-button {
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+    }
+
+    .small-secondary-button:hover {
+      background: #f8fafc;
+      border-color: #bfdbfe;
+    }
+
+    .card-link {
+      display: inline-block;
+      margin-top: auto;
+      padding-top: 19px;
+      color: #2563eb;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .news-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .news-card {
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .news-image {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      background: #f1f5f9;
+    }
+
+    .news-card-content {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .search-results {
+      padding-top: 45px;
+      padding-bottom: 20px;
+    }
+
+    .no-results {
+      margin-top: 20px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 950px) {
+      .content-grid,
+      .software-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .news-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero-content {
+        padding: 75px 20px;
+      }
+
+      .hero-description {
+        font-size: 15px;
+      }
+
+      .search-box {
+        gap: 8px;
+        padding-left: 12px;
+      }
+
+      .search-box button {
+        padding: 12px 14px;
+      }
+
+      .content-section {
+        padding: 48px 0;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .section-heading h2 {
+        font-size: 26px;
+      }
+
+      .content-grid,
+      .software-grid,
+      .news-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</Layout>
