@@ -14,6 +14,27 @@ type Software = {
   pricing: string | null;
   category_id: number | null;
   category_name: string | null;
+
+  pricing_details: string | null;
+  free_plan: string | null;
+  core_features: string | null;
+  advanced_features: string | null;
+  ai_features: string | null;
+  ease_of_use: string | null;
+  performance: string | null;
+  output_quality: string | null;
+  templates_resources: string | null;
+  collaboration: string | null;
+  integrations: string | null;
+  compatibility: string | null;
+  security_privacy: string | null;
+  support_documentation: string | null;
+  pros: string | null;
+  cons: string | null;
+  best_for: string | null;
+  unique_strengths: string | null;
+  sources: string | null;
+  verified_at: string | null;
 };
 
 type Article = {
@@ -28,8 +49,6 @@ type Article = {
   updated_at: string;
 };
 
-const PAGE_SIZE = 12;
-
 const softwareResult = await env.DB.prepare(`
   SELECT
     s.id,
@@ -39,10 +58,39 @@ const softwareResult = await env.DB.prepare(`
     s.short_description,
     s.pricing,
     s.category_id,
-    c.name AS category_name
+    c.name AS category_name,
+
+    sc.pricing_details,
+    sc.free_plan,
+    sc.core_features,
+    sc.advanced_features,
+    sc.ai_features,
+    sc.ease_of_use,
+    sc.performance,
+    sc.output_quality,
+    sc.templates_resources,
+    sc.collaboration,
+    sc.integrations,
+    sc.compatibility,
+    sc.security_privacy,
+    sc.support_documentation,
+    sc.pros,
+    sc.cons,
+    sc.best_for,
+    sc.unique_strengths,
+    sc.sources,
+    sc.verified_at
+
   FROM software s
-  LEFT JOIN categories c ON c.id = s.category_id
+
+  LEFT JOIN categories c
+    ON c.id = s.category_id
+
+  LEFT JOIN software_comparison sc
+    ON sc.software_id = s.id
+
   WHERE s.is_published = 1
+
   ORDER BY s.name ASC
 `).all<Software>();
 
@@ -129,8 +177,6 @@ function formatDate(date: string | null) {
                   data-logo={item.logo_url ?? ''}
                   data-category={item.category_name ?? ''}
                   data-category-id={item.category_id ?? ''}
-                  data-description={item.short_description ?? ''}
-                  data-pricing={item.pricing ?? ''}
                 >
                   {item.name}
                 </option>
@@ -162,8 +208,6 @@ function formatDate(date: string | null) {
                   data-logo={item.logo_url ?? ''}
                   data-category={item.category_name ?? ''}
                   data-category-id={item.category_id ?? ''}
-                  data-description={item.short_description ?? ''}
-                  data-pricing={item.pricing ?? ''}
                 >
                   {item.name}
                 </option>
@@ -182,6 +226,13 @@ function formatDate(date: string | null) {
         </button>
         <p id="compare-error" role="alert"></p>
       </div>
+
+      <!-- SOFTWARE DATA FOR COMPARATOR -->
+      <script
+        type="application/json"
+        id="software-comparison-data"
+        set:html={JSON.stringify(softwareList).replace(/</g, '\\u003c')}
+      ></script>
 
       <!-- COMPARISON REPORT -->
       <div id="comparison-report" class="comparison-report" hidden>
@@ -212,50 +263,46 @@ function formatDate(date: string | null) {
 
         <div class="report-notice">
           <strong>Important:</strong>
-          FreeProLab only displays verified information available in its
-          database. Missing details are marked as "Not specified" or
-          "Needs verification". Always check the official software websites
-          before making a purchasing decision.
+          FreeProLab displays information stored in its software comparison
+          database. Missing details are marked as "Not specified".
+          Always check official software websites before making a
+          purchasing decision.
         </div>
 
         <div class="verdict-section">
           <h3>Which One Should You Choose?</h3>
           <p>
             The best choice depends on your needs, budget and required
-            features. The information currently available may not be
-            sufficient to declare one tool the overall winner.
+            features. Review the information below before making your
+            decision.
           </p>
 
           <div class="verdict-grid">
             <div class="verdict-item">
               <h4>For Free Users</h4>
-              <p>
-                Check each tool's free plan and limitations before choosing.
-                Detailed free-plan information needs verification.
+              <p id="verdict-free">
+                Compare the free plans and their limitations before choosing.
               </p>
             </div>
 
             <div class="verdict-item">
               <h4>For Beginners</h4>
-              <p>
-                Compare ease of use, learning resources and available
-                support. These details are not yet documented.
+              <p id="verdict-beginners">
+                Review ease of use and available learning resources.
               </p>
             </div>
 
             <div class="verdict-item">
               <h4>For Professionals</h4>
-              <p>
+              <p id="verdict-professionals">
                 Review advanced features, integrations and output quality.
-                More verified information is needed.
               </p>
             </div>
 
             <div class="verdict-item">
               <h4>For Teams</h4>
-              <p>
-                Check collaboration features, team pricing and security
-                before making a decision.
+              <p id="verdict-teams">
+                Compare collaboration, integrations and security features.
               </p>
             </div>
           </div>
@@ -306,7 +353,10 @@ function formatDate(date: string | null) {
 
                 <div class="article-content">
                   <div class="article-meta">
-                    <span>{formatDate(article.published_at || article.updated_at || article.created_at)}</span>
+                    <span>
+                      {formatDate(article.published_at || article.updated_at || article.created_at)}
+                    </span>
+
                     {article.software_name && (
                       <>
                         <span class="meta-dot">·</span>
@@ -367,20 +417,23 @@ function formatDate(date: string | null) {
   const report = document.querySelector('#comparison-report') as HTMLDivElement;
   const errorMessage = document.querySelector('#compare-error') as HTMLParagraphElement;
 
+  // Read the complete software comparison data from the page.
+  const dataElement = document.querySelector('#software-comparison-data');
+
+  const allSoftware = JSON.parse(
+    dataElement?.textContent || '[]'
+  );
+
+  const softwareById = new Map(
+    allSoftware.map((item: Software) => [String(item.id), item])
+  );
+
   function getSelectedData(select: HTMLSelectElement) {
     const option = select.selectedOptions[0];
 
     if (!option || !option.value) return null;
 
-    return {
-      id: option.value,
-      name: option.dataset.name || option.textContent || 'Software',
-      logo: option.dataset.logo || '',
-      category: option.dataset.category || '',
-      categoryId: option.dataset.categoryId || '',
-      description: option.dataset.description || '',
-      pricing: option.dataset.pricing || '',
-    };
+    return softwareById.get(String(option.value)) || null;
   }
 
   function updateSelectedPreview(
@@ -394,15 +447,17 @@ function formatDate(date: string | null) {
     nameElement.textContent = software?.name || placeholder;
     logoElement.innerHTML = '';
 
-    if (software?.logo) {
+    if (software?.logo_url) {
       const image = document.createElement('img');
-      image.src = software.logo;
+      image.src = software.logo_url;
       image.alt = software.name;
       image.loading = 'lazy';
       logoElement.appendChild(image);
     } else {
       const letter = document.createElement('span');
-      letter.textContent = software?.name?.charAt(0).toUpperCase() || '?';
+      letter.textContent =
+        software?.name?.charAt(0).toUpperCase() || '?';
+
       logoElement.appendChild(letter);
     }
   }
@@ -411,29 +466,21 @@ function formatDate(date: string | null) {
     const selectedA = getSelectedData(selectA);
     const selectedB = getSelectedData(selectB);
 
-    // Reset B if its category no longer matches A.
     if (
       selectedA &&
       selectedB &&
-      (
-        !selectedA.categoryId ||
-        selectedA.categoryId !== selectedB.categoryId
-      )
+      selectedA.category_id !== selectedB.category_id
     ) {
       selectB.value = '';
     }
 
-    // Reset A if its category no longer matches B.
     const currentA = getSelectedData(selectA);
     const currentB = getSelectedData(selectB);
 
     if (
       currentA &&
       currentB &&
-      (
-        !currentB.categoryId ||
-        currentA.categoryId !== currentB.categoryId
-      )
+      currentA.category_id !== currentB.category_id
     ) {
       selectA.value = '';
     }
@@ -441,16 +488,15 @@ function formatDate(date: string | null) {
     const finalA = getSelectedData(selectA);
     const finalB = getSelectedData(selectB);
 
-    // Filter B using A's category.
+    // Filter second selector according to first category.
     Array.from(selectB.options).forEach((option) => {
       if (!option.value) return;
 
+      const item = softwareById.get(String(option.value));
+
       const sameCategory =
         !finalA ||
-        (
-          finalA.categoryId !== '' &&
-          option.dataset.categoryId === finalA.categoryId
-        );
+        (item && item.category_id === finalA.category_id);
 
       const differentSoftware = option.value !== selectA.value;
 
@@ -458,16 +504,15 @@ function formatDate(date: string | null) {
       option.disabled = !sameCategory || !differentSoftware;
     });
 
-    // Filter A using B's category.
+    // Filter first selector according to second category.
     Array.from(selectA.options).forEach((option) => {
       if (!option.value) return;
 
+      const item = softwareById.get(String(option.value));
+
       const sameCategory =
         !finalB ||
-        (
-          finalB.categoryId !== '' &&
-          option.dataset.categoryId === finalB.categoryId
-        );
+        (item && item.category_id === finalB.category_id);
 
       const differentSoftware = option.value !== selectB.value;
 
@@ -490,8 +535,6 @@ function formatDate(date: string | null) {
     );
 
     errorMessage.textContent = '';
-
-    // A changed selection means the old report is no longer current.
     report.hidden = true;
   }
 
@@ -499,7 +542,7 @@ function formatDate(date: string | null) {
   selectB.addEventListener('change', updateSelectors);
 
   function escapeHTML(value: string) {
-    return value.replace(/[&<>"']/g, (character) => {
+    return String(value).replace(/[&<>"']/g, (character) => {
       const entities: Record<string, string> = {
         '&': '&amp;',
         '<': '&lt;',
@@ -512,64 +555,88 @@ function formatDate(date: string | null) {
     });
   }
 
-  function getComparisonCriteria(categoryA: string, categoryB: string) {
-    const category = `${categoryA} ${categoryB}`.toLowerCase();
-
-    const criteria = [
-      { label: 'Category', key: 'category' },
-      { label: 'Overview', key: 'description' },
-      { label: 'Pricing and paid plans', key: 'pricing' },
-      { label: 'Free plan and limitations', key: 'free' },
-      { label: 'Core features', key: 'features' },
-      { label: 'Advanced features', key: 'advanced' },
-      { label: 'AI features', key: 'ai' },
-      { label: 'Ease of use', key: 'ease' },
+  // All comparison fields saved from the admin dashboard.
+  function getComparisonCriteria() {
+    return [
+      { label: 'Category', key: 'category_name' },
+      { label: 'Overview', key: 'short_description' },
+      { label: 'Pricing and paid plans', key: 'pricing_details' },
+      { label: 'Free plan and limitations', key: 'free_plan' },
+      { label: 'Core features', key: 'core_features' },
+      { label: 'Advanced features', key: 'advanced_features' },
+      { label: 'AI features', key: 'ai_features' },
+      { label: 'Ease of use', key: 'ease_of_use' },
       { label: 'Performance and reliability', key: 'performance' },
-      { label: 'Output quality and customization', key: 'quality' },
-      { label: 'Templates and resources', key: 'templates' },
+      { label: 'Output quality and customization', key: 'output_quality' },
+      { label: 'Templates and resources', key: 'templates_resources' },
       { label: 'Collaboration and team features', key: 'collaboration' },
       { label: 'Integrations', key: 'integrations' },
-      { label: 'Platform compatibility', key: 'platforms' },
-      { label: 'Security and privacy', key: 'security' },
-      { label: 'Customer support', key: 'support' },
-      { label: 'Best use cases', key: 'audience' },
-      { label: 'Value for money', key: 'value' },
+      { label: 'Platform compatibility', key: 'compatibility' },
+      { label: 'Security and privacy', key: 'security_privacy' },
+      { label: 'Customer support', key: 'support_documentation' },
+      { label: 'Advantages', key: 'pros' },
+      { label: 'Disadvantages', key: 'cons' },
+      { label: 'Best use cases', key: 'best_for' },
+      { label: 'Unique strengths', key: 'unique_strengths' },
+      { label: 'Sources', key: 'sources' },
+      { label: 'Last verification date', key: 'verified_at' },
     ];
-
-    const isDesignCategory = /design|graphic|photo|video|image|creative|presentation|canvas/.test(category);
-    const isBusinessCategory = /business|crm|project|management|team|productivity|marketing/.test(category);
-    const isDeveloperCategory = /developer|development|code|programming|hosting|database/.test(category);
-
-    return criteria.filter((item) => {
-      if (item.key === 'templates') {
-        return isDesignCategory || isBusinessCategory;
-      }
-
-      if (item.key === 'collaboration') {
-        return isBusinessCategory || isDesignCategory || isDeveloperCategory;
-      }
-
-      return true;
-    });
   }
 
-  function getValue(
-    software: NonNullable<ReturnType<typeof getSelectedData>>,
-    key: string
+  function getValue(software: Software, key: string) {
+    if (key === 'category_name') {
+      return software.category_name || 'Not specified';
+    }
+
+    if (key === 'short_description') {
+      return software.short_description || 'Not specified';
+    }
+
+    const value = software[key as keyof Software];
+
+    if (
+      value === null ||
+      value === undefined ||
+      String(value).trim() === ''
+    ) {
+      return 'Not specified';
+    }
+
+    return String(value);
+  }
+
+  function updateVerdict(
+    softwareA: Software,
+    softwareB: Software
   ) {
-    if (key === 'category') {
-      return software.category || 'Not specified';
+    const free = document.querySelector('#verdict-free');
+    const beginners = document.querySelector('#verdict-beginners');
+    const professionals = document.querySelector('#verdict-professionals');
+    const teams = document.querySelector('#verdict-teams');
+
+    if (free) {
+      free.textContent =
+        `${softwareA.name}: ${softwareA.free_plan || 'Free plan information not specified.'} ` +
+        `${softwareB.name}: ${softwareB.free_plan || 'Free plan information not specified.'}`;
     }
 
-    if (key === 'description') {
-      return software.description || 'Not specified in FreeProLab database';
+    if (beginners) {
+      beginners.textContent =
+        `${softwareA.name}: ${softwareA.ease_of_use || 'Ease of use not specified.'} ` +
+        `${softwareB.name}: ${softwareB.ease_of_use || 'Ease of use not specified.'}`;
     }
 
-    if (key === 'pricing') {
-      return software.pricing || 'Needs verification';
+    if (professionals) {
+      professionals.textContent =
+        `${softwareA.name}: ${softwareA.advanced_features || 'Advanced features not specified.'} ` +
+        `${softwareB.name}: ${softwareB.advanced_features || 'Advanced features not specified.'}`;
     }
 
-    return 'Needs verification';
+    if (teams) {
+      teams.textContent =
+        `${softwareA.name}: ${softwareA.collaboration || 'Collaboration information not specified.'} ` +
+        `${softwareB.name}: ${softwareB.collaboration || 'Collaboration information not specified.'}`;
+    }
   }
 
   function renderComparison() {
@@ -577,23 +644,26 @@ function formatDate(date: string | null) {
     const softwareB = getSelectedData(selectB);
 
     if (!softwareA || !softwareB) {
-      errorMessage.textContent = 'Please select two software tools to compare.';
+      errorMessage.textContent =
+        'Please select two software tools to compare.';
       report.hidden = true;
       return;
     }
 
     if (
-      !softwareA.categoryId ||
-      !softwareB.categoryId ||
-      softwareA.categoryId !== softwareB.categoryId
+      !softwareA.category_id ||
+      !softwareB.category_id ||
+      softwareA.category_id !== softwareB.category_id
     ) {
-      errorMessage.textContent = 'Please select two software tools from the same category.';
+      errorMessage.textContent =
+        'Please select two software tools from the same category.';
       report.hidden = true;
       return;
     }
 
     if (softwareA.id === softwareB.id) {
-      errorMessage.textContent = 'Please select two different software tools.';
+      errorMessage.textContent =
+        'Please select two different software tools.';
       report.hidden = true;
       return;
     }
@@ -609,10 +679,7 @@ function formatDate(date: string | null) {
     nameA.textContent = softwareA.name;
     nameB.textContent = softwareB.name;
 
-    const criteria = getComparisonCriteria(
-      softwareA.category,
-      softwareB.category
-    );
+    const criteria = getComparisonCriteria();
 
     tableBody.innerHTML = criteria.map((item) => {
       const valueA = escapeHTML(getValue(softwareA, item.key));
@@ -626,6 +693,8 @@ function formatDate(date: string | null) {
         </tr>
       `;
     }).join('');
+
+    updateVerdict(softwareA, softwareB);
 
     report.hidden = false;
 
@@ -696,6 +765,7 @@ function formatDate(date: string | null) {
       articleItems.forEach((item) => {
         item.hidden = false;
       });
+
       pagination.hidden = true;
     }
   }
@@ -930,6 +1000,7 @@ function formatDate(date: string | null) {
     vertical-align: top;
     font-size: 13px;
     line-height: 1.6;
+    white-space: pre-line;
   }
 
   .comparison-table thead th {
@@ -947,7 +1018,8 @@ function formatDate(date: string | null) {
   }
 
   .comparison-table tbody td {
-    color: #64748b;
+    color: #475569;
+    min-width: 200px;
   }
 
   .comparison-table tr:last-child th,
@@ -1252,4 +1324,3 @@ function formatDate(date: string | null) {
     }
   }
 </style>
-
