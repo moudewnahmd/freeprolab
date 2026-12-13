@@ -1,5 +1,4 @@
 
-import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
@@ -28,7 +27,23 @@ type ArticleInput = {
   is_published?: boolean | number | string;
 };
 
-function json(data: unknown, status = 200) {
+type ArticleValues = {
+  title: string;
+  type: string;
+  softwareId: number | null;
+  excerpt: string;
+  content: string;
+  coverImage: string;
+  seoTitle: string;
+  metaDescription: string;
+  isPublished: boolean;
+};
+
+type ValidationResult =
+  | { ok: false; error: string }
+  | { ok: true; value: ArticleValues };
+
+function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
@@ -39,19 +54,19 @@ function json(data: unknown, status = 200) {
   });
 }
 
-function error(message: string, status = 400) {
-  return json({ error: message }, status);
+function error(message: string, status = 400): Response {
+  return json({ success: false, error: message }, status);
 }
 
 function getDatabase() {
   if (!env.DB) {
-    throw new Error('D1 database binding is missing');
+    throw new Error('D1 database binding is missing.');
   }
 
   return env.DB;
 }
 
-function slugify(value: string) {
+function slugify(value: string): string {
   return value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -63,7 +78,10 @@ function slugify(value: string) {
 }
 
 function cleanString(value: unknown, maxLength: number): string {
-  if (typeof value !== 'string') return '';
+  if (typeof value !== 'string') {
+    return '';
+  }
+
   return value.trim().slice(0, maxLength);
 }
 
@@ -76,7 +94,9 @@ function parsePublished(value: unknown): boolean {
   );
 }
 
-function parseSoftwareId(value: unknown): number | null | undefined {
+function parseSoftwareId(
+  value: unknown
+): number | null | undefined {
   if (value === '' || value === null || value === undefined) {
     return null;
   }
@@ -91,18 +111,25 @@ function parseSoftwareId(value: unknown): number | null | undefined {
 }
 
 function validImageUrl(value: string): boolean {
-  if (!value) return true;
+  if (!value) {
+    return true;
+  }
 
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' &&
-      Boolean(url.hostname);
+
+    return (
+      url.protocol === 'https:' &&
+      Boolean(url.hostname)
+    );
   } catch {
     return false;
   }
 }
 
-async function parseBody(request: Request): Promise<ArticleInput | null> {
+async function parseBody(
+  request: Request
+): Promise<ArticleInput | null> {
   const contentType = request.headers.get('content-type') || '';
 
   if (!contentType.toLowerCase().includes('application/json')) {
@@ -117,16 +144,20 @@ async function parseBody(request: Request): Promise<ArticleInput | null> {
     return null;
   }
 
-  const text = await request.text();
+  const bodyText = await request.text();
 
-  if (text.length > MAX_BODY_SIZE) {
+  if (bodyText.length > MAX_BODY_SIZE) {
     return null;
   }
 
   try {
-    const data = JSON.parse(text);
+    const data: unknown = JSON.parse(bodyText);
 
-    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      Array.isArray(data)
+    ) {
       return null;
     }
 
@@ -136,10 +167,12 @@ async function parseBody(request: Request): Promise<ArticleInput | null> {
   }
 }
 
-async function validateOrigin(request: Request): Promise<boolean> {
+function validateOrigin(request: Request): boolean {
   const origin = request.headers.get('origin');
 
-  if (!origin) return false;
+  if (!origin) {
+    return false;
+  }
 
   try {
     return new URL(origin).origin === new URL(request.url).origin;
@@ -151,7 +184,9 @@ async function validateOrigin(request: Request): Promise<boolean> {
 async function validateSoftware(
   softwareId: number | null
 ): Promise<boolean> {
-  if (softwareId === null) return true;
+  if (softwareId === null) {
+    return true;
+  }
 
   const db = getDatabase();
 
@@ -184,37 +219,59 @@ async function createUniqueSlug(
           'SELECT id FROM articles WHERE slug = ? LIMIT 1'
         ).bind(candidate).first();
 
-    if (!existing) return candidate;
+    if (!existing) {
+      return candidate;
+    }
   }
 
   return `${base}-${crypto.randomUUID().slice(0, 8)}`;
 }
 
-function validateArticle(data: ArticleInput) {
+function validateArticle(data: ArticleInput): ValidationResult {
   const title = cleanString(data.title, 250);
   const type = cleanString(data.type, 40);
 
   if (!title) {
-    return { error: 'Article title is required.' };
+    return {
+      ok: false,
+      error: 'Article title is required.',
+    };
   }
 
-  if (!ARTICLE_TYPES.includes(type as typeof ARTICLE_TYPES[number])) {
-    return { error: 'Invalid article type.' };
+  if (
+    !ARTICLE_TYPES.includes(
+      type as typeof ARTICLE_TYPES[number]
+    )
+  ) {
+    return {
+      ok: false,
+      error: 'Invalid article type.',
+    };
   }
 
   const softwareId = parseSoftwareId(data.software_id);
 
   if (softwareId === undefined) {
-    return { error: 'Invalid related software.' };
+    return {
+      ok: false,
+      error: 'Invalid related software.',
+    };
   }
 
-  const coverImage = cleanString(data.cover_image_url, 2000);
+  const coverImage = cleanString(
+    data.cover_image_url,
+    2000
+  );
 
   if (!validImageUrl(coverImage)) {
-    return { error: 'Cover image must use a valid HTTPS URL.' };
+    return {
+      ok: false,
+      error: 'Cover image must use a valid HTTPS URL.',
+    };
   }
 
   return {
+    ok: true,
     value: {
       title,
       type,
@@ -225,14 +282,20 @@ function validateArticle(data: ArticleInput) {
         : '',
       coverImage,
       seoTitle: cleanString(data.seo_title, 250),
-      metaDescription: cleanString(data.meta_description, 320),
+      metaDescription: cleanString(
+        data.meta_description,
+        320
+      ),
       isPublished: parsePublished(data.is_published),
     },
   };
 }
 
-/* GET: List articles */
-export const GET: APIRoute = async () => {
+/* =====================================================
+   GET - List all articles
+===================================================== */
+
+export const GET = async () => {
   try {
     const db = getDatabase();
 
@@ -268,22 +331,31 @@ export const GET: APIRoute = async () => {
   }
 };
 
-/* POST: Create article */
-export const POST: APIRoute = async ({ request }) => {
+/* =====================================================
+   POST - Create an article
+===================================================== */
+
+export const POST = async ({
+  request,
+}: {
+  request: Request;
+}) => {
   try {
-    if (!(await validateOrigin(request))) {
+    if (!validateOrigin(request)) {
       return error('Invalid request origin.', 403);
     }
 
     const data = await parseBody(request);
 
     if (!data) {
-      return error('Invalid JSON request or request too large.');
+      return error(
+        'Invalid JSON request or request too large.'
+      );
     }
 
     const validation = validateArticle(data);
 
-    if (validation.error) {
+    if (!validation.ok) {
       return error(validation.error);
     }
 
@@ -335,7 +407,9 @@ export const POST: APIRoute = async ({ request }) => {
     const id = result.meta.last_row_id;
 
     const created = await db.prepare(`
-      SELECT * FROM articles WHERE id = ? LIMIT 1
+      SELECT * FROM articles
+      WHERE id = ?
+      LIMIT 1
     `).bind(id).first();
 
     return json({
@@ -343,24 +417,32 @@ export const POST: APIRoute = async ({ request }) => {
       message: 'Article created successfully.',
       article: created,
     }, 201);
-
   } catch (err) {
     console.error('Articles POST error:', err);
     return error('Could not create article.', 500);
   }
 };
 
-/* PUT: Update article */
-export const PUT: APIRoute = async ({ request }) => {
+/* =====================================================
+   PUT - Update an article
+===================================================== */
+
+export const PUT = async ({
+  request,
+}: {
+  request: Request;
+}) => {
   try {
-    if (!(await validateOrigin(request))) {
+    if (!validateOrigin(request)) {
       return error('Invalid request origin.', 403);
     }
 
     const data = await parseBody(request);
 
     if (!data) {
-      return error('Invalid JSON request or request too large.');
+      return error(
+        'Invalid JSON request or request too large.'
+      );
     }
 
     const id = Number(data.id);
@@ -371,7 +453,7 @@ export const PUT: APIRoute = async ({ request }) => {
 
     const validation = validateArticle(data);
 
-    if (validation.error) {
+    if (!validation.ok) {
       return error(validation.error);
     }
 
@@ -413,7 +495,8 @@ export const PUT: APIRoute = async ({ request }) => {
         meta_description = ?,
         is_published = ?,
         published_at = CASE
-          WHEN ? = 1 THEN COALESCE(published_at, datetime('now'))
+          WHEN ? = 1
+            THEN COALESCE(published_at, datetime('now'))
           ELSE NULL
         END,
         updated_at = datetime('now')
@@ -434,7 +517,9 @@ export const PUT: APIRoute = async ({ request }) => {
     ).run();
 
     const updated = await db.prepare(`
-      SELECT * FROM articles WHERE id = ? LIMIT 1
+      SELECT * FROM articles
+      WHERE id = ?
+      LIMIT 1
     `).bind(id).first();
 
     return json({
@@ -442,17 +527,23 @@ export const PUT: APIRoute = async ({ request }) => {
       message: 'Article updated successfully.',
       article: updated,
     });
-
   } catch (err) {
     console.error('Articles PUT error:', err);
     return error('Could not update article.', 500);
   }
 };
 
-/* DELETE: Delete article */
-export const DELETE: APIRoute = async ({ request }) => {
+/* =====================================================
+   DELETE - Delete an article
+===================================================== */
+
+export const DELETE = async ({
+  request,
+}: {
+  request: Request;
+}) => {
   try {
-    if (!(await validateOrigin(request))) {
+    if (!validateOrigin(request)) {
       return error('Invalid request origin.', 403);
     }
 
@@ -486,7 +577,6 @@ export const DELETE: APIRoute = async ({ request }) => {
       success: true,
       message: 'Article deleted successfully.',
     });
-
   } catch (err) {
     console.error('Articles DELETE error:', err);
     return error('Could not delete article.', 500);
