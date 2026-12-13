@@ -1,0 +1,937 @@
+
+---
+import Layout from '../../layouts/Layout.astro';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+type Category = {
+  id: number;
+  name: string;
+  slug: string;
+};
+
+type Software = {
+  id: number;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  cover_image_url: string | null;
+  short_description: string | null;
+  pricing: string | null;
+  is_featured: number;
+  category_id: number | null;
+  category_name: string | null;
+};
+
+const PAGE_SIZE = 12;
+
+let categories: Category[] = [];
+let software: Software[] = [];
+let databaseError = false;
+
+try {
+  const [categoriesResult, softwareResult] = await Promise.all([
+    env.DB.prepare(`
+      SELECT id, name, slug
+      FROM categories
+      ORDER BY name ASC
+    `).all<Category>(),
+
+    env.DB.prepare(`
+      SELECT
+        s.id,
+        s.name,
+        s.slug,
+        s.logo_url,
+        s.cover_image_url,
+        s.short_description,
+        s.pricing,
+        s.is_featured,
+        s.category_id,
+        c.name AS category_name
+      FROM software s
+      LEFT JOIN categories c ON c.id = s.category_id
+      WHERE s.is_published = 1
+      ORDER BY s.is_featured DESC, s.name ASC
+    `).all<Software>()
+  ]);
+
+  categories = categoriesResult.results ?? [];
+  software = softwareResult.results ?? [];
+} catch (error) {
+  console.error('Get Pro database error:', error);
+  databaseError = true;
+}
+
+const totalSoftware = software.length;
+---
+
+<Layout
+  title="Get Pro – Discover the Best Professional Software"
+  description="Discover professional software, explore Pro subscriptions, compare features and find free trials, discounts and special offers."
+>
+  <main class="getpro-page">
+    <section class="getpro-hero">
+      <div class="hero-content">
+        <span class="eyebrow">DISCOVER PROFESSIONAL TOOLS</span>
+        <h1>Find the right Pro tools for your needs</h1>
+        <p>
+          Explore professional software, discover premium features and find
+          free trials, discounts and special offers.
+        </p>
+
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16 16 4 4"></path>
+          </svg>
+          <input
+            type="search"
+            id="software-search"
+            placeholder="Search for software..."
+            aria-label="Search software"
+            autocomplete="off"
+          />
+          <kbd>Search</kbd>
+        </div>
+
+        <div class="hero-stats">
+          <span><strong>{totalSoftware}</strong> published tools</span>
+          <span class="stat-separator"></span>
+          <span><strong>{categories.length}</strong> categories</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog-section">
+      <div class="catalog-heading">
+        <div>
+          <span class="section-eyebrow">EXPLORE SOFTWARE</span>
+          <h2>Find your next professional tool</h2>
+          <p>Browse software by category or search for a specific tool.</p>
+        </div>
+      </div>
+
+      <div class="category-bar" id="category-bar" aria-label="Software categories">
+        <button
+          type="button"
+          class="category-button active"
+          data-category="all"
+          aria-pressed="true"
+        >
+          All
+        </button>
+
+        {categories.map((category) => (
+          <button
+            type="button"
+            class="category-button"
+            data-category={String(category.id)}
+            aria-pressed="false"
+          >
+            {category.name}
+          </button>
+        ))}
+      </div>
+
+      <div class="results-toolbar">
+        <p id="results-count" aria-live="polite">
+          Showing {Math.min(totalSoftware, PAGE_SIZE)} of {totalSoftware} tools
+        </p>
+        <span class="results-label">Professional software directory</span>
+      </div>
+
+      {databaseError ? (
+        <div class="empty-state">
+          <div class="empty-icon">!</div>
+          <h3>Unable to load software</h3>
+          <p>Please try again later.</p>
+        </div>
+      ) : totalSoftware === 0 ? (
+        <div class="empty-state">
+          <div class="empty-icon">⌕</div>
+          <h3>No software published yet</h3>
+          <p>New professional tools will appear here when published from Deboo.</p>
+        </div>
+      ) : (
+        <>
+          <div class="software-grid" id="software-grid">
+            {software.map((item, index) => (
+              <article
+                class="software-card"
+                data-name={item.name.toLowerCase()}
+                data-description={(item.short_description ?? '').toLowerCase()}
+                data-category={String(item.category_id ?? '')}
+                hidden={index >= PAGE_SIZE}
+              >
+                <div class="card-top">
+                  <div class:list={[
+                    'software-visual',
+                    {
+                      'has-cover': !!item.cover_image_url,
+                      'has-logo': !!item.logo_url
+                    }
+                  ]}>
+                    {item.cover_image_url && (
+                      <img
+                        src={item.cover_image_url}
+                        alt=""
+                        class="software-cover"
+                        loading="lazy"
+                      />
+                    )}
+
+                    {item.logo_url && (
+                      <img
+                        src={item.logo_url}
+                        alt={`${item.name} logo`}
+                        class="software-logo"
+                        loading="lazy"
+                      />
+                    )}
+
+                    {!item.cover_image_url && !item.logo_url && (
+                      <div class="software-placeholder">
+                        {item.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                  </div>
+
+                  {item.is_featured === 1 && (
+                    <span class="featured-label">Featured</span>
+                  )}
+                </div>
+
+                <div class="card-content">
+                  {item.category_name && (
+                    <span class="software-category">{item.category_name}</span>
+                  )}
+
+                  <h3>{item.name}</h3>
+
+                  <p class="software-description">
+                    {item.short_description || 'Discover this professional software and explore its premium features.'}
+                  </p>
+
+                  <div class="card-actions">
+                    <a
+                      class="get-pro-button"
+                      href={`/get-pro/${item.slug}-free`}
+                    >
+                      Get Pro
+                      <span aria-hidden="true">→</span>
+                    </a>
+
+                    <a
+                      class="free-similar-button"
+                      href={`/alternatives/${item.slug}`}
+                    >
+                      Free Similar
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="no-results" id="no-results" hidden>
+            <div class="empty-icon">⌕</div>
+            <h3>No matching software found</h3>
+            <p>Try another search or select a different category.</p>
+            <button type="button" id="reset-filters">Clear filters</button>
+          </div>
+
+          <nav class="pagination" id="pagination" aria-label="Software pages">
+            <button type="button" id="previous-page" disabled>
+              ← Previous
+            </button>
+            <div id="page-numbers"></div>
+            <button type="button" id="next-page">
+              Next →
+            </button>
+          </nav>
+        </>
+      )}
+    </section>
+  </main>
+</Layout>
+
+<script>
+  const searchInput = document.querySelector<HTMLInputElement>('#software-search');
+  const categoryButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.category-button')
+  );
+  const cards = Array.from(
+    document.querySelectorAll<HTMLElement>('.software-card')
+  );
+
+  const resultsCount = document.querySelector<HTMLElement>('#results-count');
+  const noResults = document.querySelector<HTMLElement>('#no-results');
+  const pagination = document.querySelector<HTMLElement>('#pagination');
+  const pageNumbers = document.querySelector<HTMLElement>('#page-numbers');
+  const previousButton = document.querySelector<HTMLButtonElement>('#previous-page');
+  const nextButton = document.querySelector<HTMLButtonElement>('#next-page');
+  const resetButton = document.querySelector<HTMLButtonElement>('#reset-filters');
+
+  const PAGE_SIZE = 12;
+
+  let selectedCategory = 'all';
+  let currentPage = 1;
+  let filteredCards = [...cards];
+
+  function filterCards() {
+    const search = searchInput?.value.trim().toLowerCase() ?? '';
+
+    filteredCards = cards.filter((card) => {
+      const matchesCategory =
+        selectedCategory === 'all' ||
+        card.dataset.category === selectedCategory;
+
+      const searchableText =
+        `${card.dataset.name ?? ''} ${card.dataset.description ?? ''}`;
+
+      const matchesSearch = searchableText.includes(search);
+
+      return matchesCategory && matchesSearch;
+    });
+
+    currentPage = 1;
+    renderCards();
+  }
+
+  function renderCards() {
+    const total = filteredCards.length;
+    const totalPages = Math.ceil(total / PAGE_SIZE);
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE;
+
+    cards.forEach((card) => {
+      card.hidden = true;
+    });
+
+    filteredCards.slice(start, end).forEach((card) => {
+      card.hidden = false;
+    });
+
+    if (resultsCount) {
+      const first = total === 0 ? 0 : start + 1;
+      const last = Math.min(end, total);
+      resultsCount.textContent = `Showing ${first}-${last} of ${total} tools`;
+    }
+
+    if (noResults) {
+      noResults.hidden = total !== 0;
+    }
+
+    if (pagination) {
+      pagination.hidden = total <= PAGE_SIZE;
+    }
+
+    if (previousButton) {
+      previousButton.disabled = currentPage <= 1;
+    }
+
+    if (nextButton) {
+      nextButton.disabled = currentPage >= totalPages;
+    }
+
+    if (pageNumbers) {
+      pageNumbers.replaceChildren();
+
+      const maxVisible = 5;
+      let firstPage = Math.max(1, currentPage - 2);
+      let lastPage = Math.min(totalPages, firstPage + maxVisible - 1);
+
+      firstPage = Math.max(1, lastPage - maxVisible + 1);
+
+      for (let page = firstPage; page <= lastPage; page++) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = String(page);
+        button.className = page === currentPage ? 'page-number active' : 'page-number';
+        button.setAttribute('aria-label', `Page ${page}`);
+
+        if (page === currentPage) {
+          button.setAttribute('aria-current', 'page');
+        }
+
+        button.addEventListener('click', () => {
+          currentPage = page;
+          renderCards();
+        });
+
+        pageNumbers.append(button);
+      }
+    }
+  }
+
+  searchInput?.addEventListener('input', filterCards);
+
+  categoryButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      selectedCategory = button.dataset.category ?? 'all';
+
+      categoryButtons.forEach((categoryButton) => {
+        const active = categoryButton === button;
+        categoryButton.classList.toggle('active', active);
+        categoryButton.setAttribute('aria-pressed', String(active));
+      });
+
+      filterCards();
+    });
+  });
+
+  previousButton?.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage--;
+      renderCards();
+    }
+  });
+
+  nextButton?.addEventListener('click', () => {
+    const totalPages = Math.ceil(filteredCards.length / PAGE_SIZE);
+
+    if (currentPage < totalPages) {
+      currentPage++;
+      renderCards();
+    }
+  });
+
+  resetButton?.addEventListener('click', () => {
+    if (searchInput) {
+      searchInput.value = '';
+    }
+
+    selectedCategory = 'all';
+
+    categoryButtons.forEach((button) => {
+      const active = button.dataset.category === 'all';
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+
+    filterCards();
+  });
+
+  renderCards();
+</script>
+
+<style>
+  .getpro-page {
+    min-height: 70vh;
+    background: #fff;
+    color: #182230;
+  }
+
+  .getpro-hero {
+    padding: 76px 24px 66px;
+    background: linear-gradient(135deg, #f5f9ff 0%, #edf4ff 55%, #f8fbff 100%);
+    border-bottom: 1px solid #e8eef7;
+  }
+
+  .hero-content {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .eyebrow,
+  .section-eyebrow {
+    color: #2463d3;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+  }
+
+  .hero-content h1 {
+    max-width: 760px;
+    margin: 16px auto;
+    color: #14243b;
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+  }
+
+  .hero-content > p {
+    max-width: 650px;
+    margin: 0 auto;
+    color: #627087;
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 650px;
+    height: 60px;
+    margin: 32px auto 0;
+    padding: 0 16px;
+    background: #fff;
+    border: 1px solid #dce5f1;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(34, 75, 130, .07);
+  }
+
+  .search-box svg {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: #7b8ba2;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #182230;
+    font: inherit;
+    font-size: 15px;
+  }
+
+  .search-box input::placeholder {
+    color: #9aa7b8;
+  }
+
+  .search-box kbd {
+    padding: 6px 9px;
+    color: #728198;
+    background: #f3f6fa;
+    border: 1px solid #e5ebf2;
+    border-radius: 6px;
+    font-size: 11px;
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+    color: #64748b;
+    font-size: 13px;
+  }
+
+  .hero-stats strong {
+    color: #1c3761;
+  }
+
+  .stat-separator {
+    width: 4px;
+    height: 4px;
+    background: #a7b5c9;
+    border-radius: 50%;
+  }
+
+  .catalog-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 58px 24px 80px;
+  }
+
+  .catalog-heading h2 {
+    margin: 9px 0;
+    color: #182b45;
+    font-size: 27px;
+    letter-spacing: -.5px;
+  }
+
+  .catalog-heading p {
+    margin: 0;
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .category-bar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 30px 0 25px;
+    padding-bottom: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .category-button {
+    flex-shrink: 0;
+    padding: 10px 17px;
+    color: #58677d;
+    background: #f5f7fa;
+    border: 1px solid #e8edf3;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: .2s ease;
+  }
+
+  .category-button:hover {
+    color: #245fc5;
+    border-color: #c8d9f6;
+    background: #f0f5ff;
+  }
+
+  .category-button.active {
+    color: #fff;
+    background: #2865d6;
+    border-color: #2865d6;
+  }
+
+  .results-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 19px;
+  }
+
+  .results-toolbar p {
+    margin: 0;
+    color: #34445b;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .results-label {
+    color: #8a97a8;
+    font-size: 12px;
+  }
+
+  .software-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .software-card {
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e8edf3;
+    border-radius: 13px;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+
+  .software-card:hover {
+    transform: translateY(-3px);
+    border-color: #d4e1f5;
+    box-shadow: 0 12px 28px rgba(25, 53, 91, .07);
+  }
+
+  .card-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 112px;
+    padding: 17px 20px;
+    background: #f7f9fc;
+    border-bottom: 1px solid #edf1f5;
+  }
+
+  .software-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #edf1f6;
+    border: 1px solid rgba(20, 40, 70, .06);
+    border-radius: 12px;
+  }
+
+  .software-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .software-logo {
+    position: relative;
+    z-index: 1;
+    width: 58px;
+    height: 58px;
+    padding: 4px;
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid #e8edf3;
+    border-radius: 12px;
+  }
+
+  .software-visual.has-cover.has-logo .software-logo {
+    width: 45px;
+    height: 45px;
+    padding: 5px;
+    border-color: rgba(255, 255, 255, .8);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .18);
+  }
+
+  .software-visual.has-cover:not(.has-logo) .software-cover {
+    object-fit: cover;
+  }
+
+  .software-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: #2865d6;
+    background: #e9f0ff;
+    font-size: 30px;
+    font-weight: 800;
+  }
+
+  .featured-label {
+    position: absolute;
+    top: 17px;
+    right: 17px;
+    padding: 5px 9px;
+    color: #245fc5;
+    background: #eaf1ff;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
+  }
+
+  .card-content {
+    padding: 18px 19px 19px;
+  }
+
+  .software-category {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: #2865d6;
+    font-size: 11px;
+    font-weight: 750;
+  }
+
+  .card-content h3 {
+    margin: 0;
+    color: #1c2b40;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  .software-description {
+    min-height: 43px;
+    margin: 9px 0 19px;
+    color: #758297;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 9px;
+  }
+
+  .get-pro-button,
+  .free-similar-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 0 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 750;
+    text-align: center;
+    text-decoration: none;
+    transition: .2s ease;
+  }
+
+  .get-pro-button {
+    flex: 1;
+    color: #fff;
+    background: #2865d6;
+    border: 1px solid #2865d6;
+  }
+
+  .get-pro-button:hover {
+    background: #1f54b8;
+    border-color: #1f54b8;
+  }
+
+  .free-similar-button {
+    flex: 1;
+    color: #2860bd;
+    background: #fff;
+    border: 1px solid #d6e2f4;
+  }
+
+  .free-similar-button:hover {
+    background: #f0f5ff;
+    border-color: #b7ccef;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    margin-top: 38px;
+  }
+
+  .pagination > button,
+  .page-number {
+    min-width: 39px;
+    height: 39px;
+    padding: 0 11px;
+    color: #53647c;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .pagination button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+  }
+
+  #page-numbers {
+    display: flex;
+    gap: 6px;
+  }
+
+  .page-number.active {
+    color: #fff;
+    background: #2865d6;
+    border-color: #2865d6;
+  }
+
+  .empty-state,
+  .no-results {
+    padding: 55px 20px;
+    text-align: center;
+    background: #f8fafc;
+    border: 1px dashed #dce4ee;
+    border-radius: 13px;
+  }
+
+  .empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 12px;
+    color: #2865d6;
+    background: #eaf1ff;
+    border-radius: 50%;
+    font-size: 24px;
+  }
+
+  .empty-state h3,
+  .no-results h3 {
+    margin: 0 0 8px;
+    color: #26364d;
+    font-size: 18px;
+  }
+
+  .empty-state p,
+  .no-results p {
+    margin: 0;
+    color: #758297;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .no-results button {
+    margin-top: 18px;
+    padding: 9px 16px;
+    color: #fff;
+    background: #2865d6;
+    border: 0;
+    border-radius: 7px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 850px) {
+    .software-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .catalog-section {
+      padding-right: 20px;
+      padding-left: 20px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .getpro-hero {
+      padding: 55px 18px 45px;
+    }
+
+    .hero-content h1 {
+      font-size: 33px;
+    }
+
+    .hero-content > p {
+      font-size: 14px;
+    }
+
+    .search-box {
+      height: 54px;
+      margin-top: 25px;
+    }
+
+    .search-box kbd {
+      display: none;
+    }
+
+    .catalog-section {
+      padding: 42px 16px 60px;
+    }
+
+    .catalog-heading h2 {
+      font-size: 23px;
+    }
+
+    .software-grid {
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    .card-top {
+      min-height: 100px;
+    }
+
+    .results-label {
+      display: none;
+    }
+
+    .pagination {
+      gap: 5px;
+    }
+
+    .pagination > button,
+    .page-number {
+      min-width: 34px;
+      padding: 0 8px;
+    }
+  }
+</style>
