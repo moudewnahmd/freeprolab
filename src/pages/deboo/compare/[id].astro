@@ -5,35 +5,38 @@ import { env } from 'cloudflare:workers';
 
 export const prerender = false;
 
+type ComparisonField =
+  | 'pricing_details'
+  | 'free_plan'
+  | 'core_features'
+  | 'advanced_features'
+  | 'ai_features'
+  | 'ease_of_use'
+  | 'performance'
+  | 'output_quality'
+  | 'templates_resources'
+  | 'collaboration'
+  | 'integrations'
+  | 'compatibility'
+  | 'security_privacy'
+  | 'support_documentation'
+  | 'pros'
+  | 'cons'
+  | 'best_for'
+  | 'unique_strengths'
+  | 'sources'
+  | 'verified_at';
+
 type Software = {
   id: number;
   name: string;
   slug: string;
   logo_url: string | null;
   category_name: string | null;
-  pricing_details: string | null;
-  free_plan: string | null;
-  core_features: string | null;
-  advanced_features: string | null;
-  ai_features: string | null;
-  ease_of_use: string | null;
-  performance: string | null;
-  output_quality: string | null;
-  templates_resources: string | null;
-  collaboration: string | null;
-  integrations: string | null;
-  compatibility: string | null;
-  security_privacy: string | null;
-  support_documentation: string | null;
-  pros: string | null;
-  cons: string | null;
-  best_for: string | null;
-  unique_strengths: string | null;
-  sources: string | null;
-  verified_at: string | null;
-};
+} & Record<ComparisonField, string | null>;
 
 const id = Number(Astro.params.id);
+
 let software: Software | null = null;
 let loadError = false;
 
@@ -80,7 +83,15 @@ if (Number.isInteger(id) && id > 0) {
   }
 }
 
-const sections = [
+const sections: {
+  title: string;
+  description: string;
+  fields: {
+    key: ComparisonField;
+    label: string;
+    placeholder: string;
+  }[];
+}[] = [
   {
     title: 'Pricing & Plans',
     description: 'Information about pricing and free access.',
@@ -304,7 +315,7 @@ const sections = [
     <!-- Main content -->
     <main class="min-w-0 flex-1 px-4 py-7 sm:px-7 lg:ml-64 lg:px-10">
 
-      {#if loadError}
+      {loadError ? (
         <div class="rounded-2xl border border-red-500/20 bg-red-500/10 p-8">
           <h1 class="text-xl font-bold text-red-300">Unable to load comparison</h1>
           <p class="mt-2 text-sm text-slate-400">
@@ -314,7 +325,7 @@ const sections = [
             Back to Compare
           </a>
         </div>
-      {:else if !software}
+      ) : !software ? (
         <div class="rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
           <div class="text-3xl">⇄</div>
           <h1 class="mt-4 text-xl font-bold">Software not found</h1>
@@ -325,120 +336,119 @@ const sections = [
             Back to Compare
           </a>
         </div>
-      {:else}
+      ) : (
+        <>
+          <header class="mb-8">
+            <a href="/deboo/compare" class="text-sm font-medium text-blue-400 hover:text-blue-300">
+              ← Back to Compare
+            </a>
 
-        <header class="mb-8">
-          <a href="/deboo/compare" class="text-sm font-medium text-blue-400 hover:text-blue-300">
-            ← Back to Compare
-          </a>
+            <div class="mt-5 flex flex-wrap items-center gap-4">
+              {software.logo_url ? (
+                <img
+                  src={software.logo_url}
+                  alt=""
+                  class="h-14 w-14 rounded-xl border border-slate-700 bg-white object-contain p-2"
+                />
+              ) : (
+                <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-800 text-xl font-bold text-blue-400">
+                  {software.name.charAt(0).toUpperCase()}
+                </div>
+              )}
 
-          <div class="mt-5 flex flex-wrap items-center gap-4">
-            {#if software.logo_url}
-              <img
-                src={software.logo_url}
-                alt=""
-                class="h-14 w-14 rounded-xl border border-slate-700 bg-white object-contain p-2"
-              />
-            {:else}
-              <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-800 text-xl font-bold text-blue-400">
-                {software.name.charAt(0).toUpperCase()}
+              <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-blue-400">
+                  Comparison management
+                </p>
+                <h1 class="mt-1 text-3xl font-bold tracking-tight">
+                  {software.name}
+                </h1>
+                <p class="mt-1 text-sm text-slate-400">
+                  {software.category_name || 'Uncategorized'} · Software ID: {software.id}
+                </p>
               </div>
-            {/if}
-
-            <div>
-              <p class="text-xs font-bold uppercase tracking-widest text-blue-400">
-                Comparison management
-              </p>
-              <h1 class="mt-1 text-3xl font-bold tracking-tight">
-                {software.name}
-              </h1>
-              <p class="mt-1 text-sm text-slate-400">
-                {software.category_name || 'Uncategorized'} · Software ID: {software.id}
-              </p>
             </div>
-          </div>
 
-          <p class="mt-5 max-w-2xl text-sm leading-6 text-slate-400">
-            Complete the information below. These details will be used by the public comparison tool.
-          </p>
-        </header>
+            <p class="mt-5 max-w-2xl text-sm leading-6 text-slate-400">
+              Complete the information below. These details will be used by the public comparison tool.
+            </p>
+          </header>
 
-        <form id="comparison-form" class="space-y-6">
+          <form id="comparison-form" class="space-y-6">
+            <input type="hidden" name="software_id" value={software.id} />
 
-          <input type="hidden" name="software_id" value={software.id} />
-
-          {sections.map((section, index) => (
-            <section class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
-              <div class="border-b border-slate-800 px-5 py-5 sm:px-7">
-                <div class="flex items-center gap-3">
-                  <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-sm font-bold text-blue-400">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h2 class="font-semibold text-white">{section.title}</h2>
-                    <p class="mt-1 text-xs text-slate-500">{section.description}</p>
+            {sections.map((section, index) => (
+              <section class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+                <div class="border-b border-slate-800 px-5 py-5 sm:px-7">
+                  <div class="flex items-center gap-3">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-sm font-bold text-blue-400">
+                      {index + 1}
+                    </span>
+                    <div>
+                      <h2 class="font-semibold text-white">{section.title}</h2>
+                      <p class="mt-1 text-xs text-slate-500">{section.description}</p>
+                    </div>
                   </div>
                 </div>
+
+                <div class="grid gap-6 p-5 sm:grid-cols-2 sm:p-7">
+                  {section.fields.map((field) => (
+                    <div class="space-y-2">
+                      <label
+                        for={field.key}
+                        class="block text-sm font-semibold text-slate-200"
+                      >
+                        {field.label}
+                      </label>
+
+                      <textarea
+                        id={field.key}
+                        name={field.key}
+                        rows={field.key === 'sources' || field.key === 'pricing_details' ? 5 : 4}
+                        placeholder={field.placeholder}
+                        class="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm leading-6 text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
+                      >{software[field.key] ?? ''}</textarea>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+
+            <!-- Save actions -->
+            <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-700 bg-slate-900/95 p-4 shadow-2xl backdrop-blur">
+              <div>
+                <p class="text-sm font-semibold text-white">Save comparison information</p>
+                <p class="mt-1 text-xs text-slate-500">
+                  Changes will be saved to the database.
+                </p>
               </div>
 
-              <div class="grid gap-6 p-5 sm:grid-cols-2 sm:p-7">
-                {section.fields.map((field) => (
-                  <div class="space-y-2">
-                    <label
-                      for={field.key}
-                      class="block text-sm font-semibold text-slate-200"
-                    >
-                      {field.label}
-                    </label>
+              <div class="flex items-center gap-3">
+                <a
+                  href="/deboo/compare"
+                  class="rounded-lg border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:bg-slate-800"
+                >
+                  Cancel
+                </a>
 
-                    <textarea
-                      id={field.key}
-                      name={field.key}
-                      rows={field.key === 'sources' || field.key === 'pricing_details' ? 5 : 4}
-                      placeholder={field.placeholder}
-                      class="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm leading-6 text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
-                    >{software[field.key] ?? ''}</textarea>
-                  </div>
-                ))}
+                <button
+                  id="save-comparison"
+                  type="submit"
+                  class="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Save Comparison
+                </button>
               </div>
-            </section>
-          ))}
-
-          <!-- Save actions -->
-          <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-700 bg-slate-900/95 p-4 shadow-2xl backdrop-blur">
-            <div>
-              <p class="text-sm font-semibold text-white">Save comparison information</p>
-              <p class="mt-1 text-xs text-slate-500">
-                Changes will be saved to the database.
-              </p>
             </div>
 
-            <div class="flex items-center gap-3">
-              <a
-                href="/deboo/compare"
-                class="rounded-lg border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:bg-slate-800"
-              >
-                Cancel
-              </a>
-
-              <button
-                id="save-comparison"
-                type="submit"
-                class="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Save Comparison
-              </button>
-            </div>
-          </div>
-
-          <div
-            id="save-message"
-            class="hidden rounded-xl border px-4 py-3 text-sm"
-            role="status"
-          ></div>
-
-        </form>
-      {/if}
+            <div
+              id="save-message"
+              class="hidden rounded-xl border px-4 py-3 text-sm"
+              role="status"
+            ></div>
+          </form>
+        </>
+      )}
 
       <p class="mt-8 text-xs text-slate-600">
         FreeProLab Administration · Compare Management
@@ -454,7 +464,9 @@ const sections = [
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
 
-      if (!form || !saveButton || !message) return;
+      if (!(form instanceof HTMLFormElement)) return;
+      if (!(saveButton instanceof HTMLButtonElement)) return;
+      if (!(message instanceof HTMLElement)) return;
 
       const originalText = saveButton.textContent;
 
