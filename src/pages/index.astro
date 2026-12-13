@@ -55,27 +55,27 @@ try {
     config = { ...defaults, ...JSON.parse(home.config_json) };
   }
 
- const softwareResult = await env.DB.prepare(
-  `SELECT
-      s.id,
-      s.name,
-      s.slug,
-      s.logo_url,
-      s.cover_image_url,
-      s.short_description,
-      s.pricing,
-      s.rating,
-      s.is_featured,
-      s.category_id,
-      c.name AS category_name
-   FROM software s
-   LEFT JOIN categories c ON c.id = s.category_id
-   WHERE s.is_published = 1
-   ORDER BY s.is_featured DESC, s.name ASC
-   LIMIT 12`
-).all<Software>();
+  const softwareResult = await env.DB.prepare(
+    `SELECT
+        s.id,
+        s.name,
+        s.slug,
+        s.logo_url,
+        s.cover_image_url,
+        s.short_description,
+        s.pricing,
+        s.rating,
+        s.is_featured,
+        s.category_id,
+        c.name AS category_name
+     FROM software s
+     LEFT JOIN categories c ON c.id = s.category_id
+     WHERE s.is_published = 1
+     ORDER BY s.is_featured DESC, s.name ASC
+     LIMIT 12`
+  ).all<Software>();
 
-software = softwareResult.results ?? [];
+  software = softwareResult.results ?? [];
 
   const articlesResult = await env.DB.prepare(
     `SELECT id, type, title, slug, excerpt, cover_image_url, published_at
@@ -86,6 +86,7 @@ software = softwareResult.results ?? [];
   ).all();
 
   articles = (articlesResult.results ?? []) as Article[];
+
 } catch (error) {
   console.error('Homepage loading error:', error);
 }
@@ -98,6 +99,7 @@ const getArticles = (type: string) =>
   title="FreeProLab - Discover the Best Software and Free Tools"
   description="Discover the best software tools, free alternatives, comparisons, useful websites and practical guides with FreeProLab."
 >
+  <!-- HERO -->
   <section class="hero-section">
     <div class="hero-content">
       <span class="hero-label">Discover smarter tools</span>
@@ -111,14 +113,17 @@ const getArticles = (type: string) =>
       <div class="search-wrapper">
         <div class="search-box">
           <span class="search-icon" aria-hidden="true">⌕</span>
+
           <input
             id="site-search"
             type="search"
             placeholder={config.search_placeholder}
             aria-label="Search software and articles"
           />
+
           <button id="search-button" type="button">Search</button>
         </div>
+
         <p class="search-hint">
           Search software, tools, alternatives and useful guides.
         </p>
@@ -126,6 +131,7 @@ const getArticles = (type: string) =>
 
       <div class="hero-actions">
         <a href="/get-pro" class="primary-button">Explore Get Pro</a>
+
         <a href="/alternatives" class="secondary-button">
           Find Free Alternatives
         </a>
@@ -133,6 +139,7 @@ const getArticles = (type: string) =>
     </div>
   </section>
 
+  <!-- SEARCH RESULTS -->
   <section id="search-results" class="content-section search-results hidden">
     <div class="section-heading">
       <div>
@@ -148,6 +155,7 @@ const getArticles = (type: string) =>
     </p>
   </section>
 
+  <!-- GET PRO -->
   {config.show_get_pro && (
     <section class="content-section">
       <div class="section-heading">
@@ -156,48 +164,19 @@ const getArticles = (type: string) =>
           <h2>Get Pro</h2>
           <p>Explore popular software and discover premium options.</p>
         </div>
+
         <a href="/get-pro" class="section-link">Explore all tools →</a>
       </div>
 
       <div class="content-grid software-grid">
-  {software.slice(0, 8).map((item) => (
-    <SoftwareCard {...item} />
-  ))}
-</div>
-
-              <div class="software-heading-info">
-                <h3>{item.name}</h3>
-                <span class="software-pricing">
-                  {item.pricing || 'Software tool'}
-                </span>
-              </div>
-            </div>
-
-            <p class="card-description">
-              {item.short_description ||
-                'Discover this software and its features.'}
-            </p>
-
-            <div class="card-actions">
-              <a
-                href={`/get-pro/${item.slug}-free`}
-                class="small-primary-button"
-              >
-                Get Pro
-              </a>
-              <a
-                href={`/alternatives/${item.slug}`}
-                class="small-secondary-button"
-              >
-                Free Similar
-              </a>
-            </div>
-          </article>
+        {software.slice(0, 8).map((item) => (
+          <SoftwareCard {...item} />
         ))}
       </div>
     </section>
   )}
 
+  <!-- FREE ALTERNATIVES -->
   {config.show_alternatives && (
     <section class="alternate-section">
       <div class="content-section">
@@ -207,6 +186,7 @@ const getArticles = (type: string) =>
             <h2>Free Alternatives</h2>
             <p>Find free alternatives to the tools you already know.</p>
           </div>
+
           <a href="/alternatives" class="section-link">View all →</a>
         </div>
 
@@ -218,9 +198,11 @@ const getArticles = (type: string) =>
               data-search={`${article.title} ${article.excerpt ?? ''}`}
             >
               <h3>{article.title}</h3>
+
               <p class="card-description">
                 {article.excerpt || 'Discover this alternative.'}
               </p>
+
               <span class="card-link">Read more →</span>
             </a>
           ))}
@@ -229,6 +211,7 @@ const getArticles = (type: string) =>
     </section>
   )}
 
+  <!-- COMPARE -->
   {config.show_compare && (
     <section class="content-section">
       <div class="section-heading">
@@ -237,6 +220,7 @@ const getArticles = (type: string) =>
           <h2>Compare Tools</h2>
           <p>Understand the differences before choosing your next tool.</p>
         </div>
+
         <a href="/compare" class="section-link">View all →</a>
       </div>
 
@@ -248,9 +232,11 @@ const getArticles = (type: string) =>
             data-search={`${article.title} ${article.excerpt ?? ''}`}
           >
             <h3>{article.title}</h3>
+
             <p class="card-description">
               {article.excerpt || 'Read this comparison.'}
             </p>
+
             <span class="card-link">Compare →</span>
           </a>
         ))}
@@ -258,6 +244,7 @@ const getArticles = (type: string) =>
     </section>
   )}
 
+  <!-- BEST SITES -->
   {config.show_best_sites && (
     <section class="alternate-section">
       <div class="content-section">
@@ -267,6 +254,7 @@ const getArticles = (type: string) =>
             <h2>Best Sites</h2>
             <p>Discover useful websites and online resources.</p>
           </div>
+
           <a href="/best-sites" class="section-link">View all →</a>
         </div>
 
@@ -278,9 +266,11 @@ const getArticles = (type: string) =>
               data-search={`${article.title} ${article.excerpt ?? ''}`}
             >
               <h3>{article.title}</h3>
+
               <p class="card-description">
                 {article.excerpt || 'Explore this website.'}
               </p>
+
               <span class="card-link">Discover →</span>
             </a>
           ))}
@@ -289,6 +279,7 @@ const getArticles = (type: string) =>
     </section>
   )}
 
+  <!-- GUIDES -->
   {config.show_guides && (
     <section class="content-section">
       <div class="section-heading">
@@ -297,6 +288,7 @@ const getArticles = (type: string) =>
           <h2>Guides &amp; Tutorials</h2>
           <p>Practical guides to help you use software more effectively.</p>
         </div>
+
         <a href="/guides" class="section-link">View all →</a>
       </div>
 
@@ -308,9 +300,11 @@ const getArticles = (type: string) =>
             data-search={`${article.title} ${article.excerpt ?? ''}`}
           >
             <h3>{article.title}</h3>
+
             <p class="card-description">
               {article.excerpt || 'Read this practical guide.'}
             </p>
+
             <span class="card-link">Read guide →</span>
           </a>
         ))}
@@ -318,6 +312,7 @@ const getArticles = (type: string) =>
     </section>
   )}
 
+  <!-- NEWS -->
   {config.show_news && (
     <section class="alternate-section">
       <div class="content-section">
@@ -327,6 +322,7 @@ const getArticles = (type: string) =>
             <h2>Latest News</h2>
             <p>Stay up to date with software and technology news.</p>
           </div>
+
           <a href="/news" class="section-link">View all →</a>
         </div>
 
@@ -348,9 +344,11 @@ const getArticles = (type: string) =>
 
               <div class="news-card-content">
                 <h3>{article.title}</h3>
+
                 <p class="card-description">
                   {article.excerpt || 'Read the latest news.'}
                 </p>
+
                 <span class="card-link">Read news →</span>
               </div>
             </a>
@@ -360,6 +358,7 @@ const getArticles = (type: string) =>
     </section>
   )}
 
+  <!-- SEARCH SCRIPT -->
   <script>
     const searchInput =
       document.querySelector<HTMLInputElement>('#site-search');
@@ -649,133 +648,11 @@ const getArticles = (type: string) =>
       line-height: 1.5;
     }
 
-    .software-heading {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      min-width: 0;
-    }
-
-    .software-heading-info {
-      min-width: 0;
-    }
-
-    .software-heading h3 {
-      margin: 0;
-    }
-
-    /* Software cover and logo */
-    .software-visual {
-      position: relative;
-      width: 76px;
-      height: 76px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border: 1px solid #e5e7eb;
-      border-radius: 13px;
-      background: #f1f5f9;
-    }
-
-    .software-cover {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .software-logo-overlay {
-      position: relative;
-      z-index: 2;
-      width: 44px;
-      height: 44px;
-      padding: 5px;
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      border-radius: 10px;
-      object-fit: contain;
-      background: rgba(255, 255, 255, 0.97);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
-    }
-
-    .software-visual:not(.has-cover) .software-logo-overlay {
-      width: 58px;
-      height: 58px;
-      padding: 6px;
-      box-shadow: none;
-    }
-
-    .software-visual.has-cover:not(.has-logo) .software-cover {
-      object-fit: cover;
-    }
-
-    .software-placeholder {
-      display: flex;
-      width: 100%;
-      height: 100%;
-      align-items: center;
-      justify-content: center;
-      color: #2563eb;
-      font-size: 25px;
-      font-weight: 800;
-    }
-
-    .software-pricing {
-      display: block;
-      margin-top: 4px;
-      color: #94a3b8;
-      font-size: 12px;
-    }
-
     .card-description {
       margin: 13px 0 0;
       color: #64748b;
       font-size: 13px;
       line-height: 1.8;
-    }
-
-    .software-grid .card-description {
-      min-height: 47px;
-    }
-
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 19px;
-    }
-
-    .small-primary-button,
-    .small-secondary-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .small-primary-button {
-      background: #2563eb;
-      color: #ffffff;
-    }
-
-    .small-primary-button:hover {
-      background: #1d4ed8;
-    }
-
-    .small-secondary-button {
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
-      color: #475569;
-    }
-
-    .small-secondary-button:hover {
-      background: #f8fafc;
-      border-color: #bfdbfe;
     }
 
     .card-link {
