@@ -1,12 +1,10 @@
 
 import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
 
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request }) => {
   try {
-    const runtime = (locals as any).runtime;
-    const env = runtime?.env;
-
-    if (!env?.DB || !env?.ADMIN_PASSWORD) {
+    if (!env.DB || !env.ADMIN_PASSWORD) {
       return new Response('Server configuration error', {
         status: 500
       });
@@ -26,8 +24,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const maxLength = Math.max(expected.length, received.length);
 
     for (let i = 0; i < maxLength; i++) {
-      difference |=
-        (expected[i] ?? 0) ^ (received[i] ?? 0);
+      difference |= (expected[i] ?? 0) ^ (received[i] ?? 0);
     }
 
     if (difference !== 0) {
