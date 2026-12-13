@@ -1238,70 +1238,132 @@ const articleTypes = [
   }
 
   function updatePreview() {
-    const html = renderMarkdown(contentField.value);
+  const preview = document.querySelector('#article-preview');
 
-    const previewDocument = `
-      <!doctype html>
-      <html>
-      <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <style>
-          * { box-sizing: border-box; }
-          body {
-            font-family: Arial, sans-serif;
-            color: #374151;
-            line-height: 1.8;
-            padding: 28px;
-            max-width: 900px;
-            margin: auto;
-            overflow-wrap: anywhere;
-          }
-          h2 { font-size: 28px; color: #111827; margin: 36px 0 14px; }
-          h3 { font-size: 22px; color: #1f2937; margin: 28px 0 12px; }
-          p { margin: 0 0 20px; }
-          a { color: #2563eb; }
-          ul, ol { padding-left: 25px; margin: 16px 0 24px; }
-          li { margin-bottom: 8px; }
-          blockquote {
-            border-left: 4px solid #3b82f6;
-            background: #f8fafc;
-            padding: 15px 20px;
-            margin: 24px 0;
-          }
-          figure { margin: 28px 0; }
-          figure img { display: block; width: 100%; height: auto; border-radius: 10px; }
-          figcaption { text-align: center; color: #64748b; font-size: 13px; margin-top: 8px; }
-          .video {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            margin: 28px 0;
-            background: #f1f5f9;
-            border-radius: 10px;
-            overflow: hidden;
-          }
-          .video iframe {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            border: 0;
-          }
-          .table-wrap { overflow-x: auto; margin: 25px 0; }
-          table { border-collapse: collapse; width: 100%; min-width: 450px; }
-          th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; }
-          th { background: #f1f5f9; color: #111827; }
-          code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; }
-        </style>
-      </head>
-      <body>${html || '<p>Your article preview will appear here.</p>'}</body>
-      </html>
-    `;
+  if (!preview) return;
 
-    document.querySelector('#article-preview').srcdoc = previewDocument;
-  }
+  const html = renderMarkdown(contentField.value);
 
+  preview.innerHTML = `
+    <style>
+      .preview-content {
+        font-family: Arial, sans-serif;
+        color: #374151;
+        line-height: 1.8;
+        padding: 28px;
+        max-width: 900px;
+        margin: auto;
+        overflow-wrap: anywhere;
+      }
+
+      .preview-content h2 {
+        font-size: 28px;
+        color: #111827;
+        margin: 36px 0 14px;
+      }
+
+      .preview-content h3 {
+        font-size: 22px;
+        color: #1f2937;
+        margin: 28px 0 12px;
+      }
+
+      .preview-content p {
+        margin: 0 0 20px;
+      }
+
+      .preview-content a {
+        color: #2563eb;
+      }
+
+      .preview-content ul,
+      .preview-content ol {
+        padding-left: 25px;
+        margin: 16px 0 24px;
+      }
+
+      .preview-content li {
+        margin-bottom: 8px;
+      }
+
+      .preview-content blockquote {
+        border-left: 4px solid #3b82f6;
+        background: #f8fafc;
+        padding: 15px 20px;
+        margin: 24px 0;
+      }
+
+      .preview-content figure {
+        margin: 28px 0;
+      }
+
+      .preview-content figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+      }
+
+      .preview-content figcaption {
+        text-align: center;
+        color: #64748b;
+        font-size: 13px;
+        margin-top: 8px;
+      }
+
+      .preview-content .video {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        margin: 28px 0;
+        background: #f1f5f9;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .preview-content .video iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+
+      .preview-content .table-wrap {
+        overflow-x: auto;
+        margin: 25px 0;
+      }
+
+      .preview-content table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 450px;
+      }
+
+      .preview-content th,
+      .preview-content td {
+        border: 1px solid #e2e8f0;
+        padding: 12px;
+        text-align: left;
+      }
+
+      .preview-content th {
+        background: #f1f5f9;
+        color: #111827;
+      }
+
+      .preview-content code {
+        background: #f1f5f9;
+        padding: 2px 5px;
+        border-radius: 4px;
+      }
+    </style>
+
+    <div class="preview-content">
+      ${html || '<p>Your article preview will appear here.</p>'}
+    </div>
+  `;
+}
   function updateWordCount() {
     const text = contentField.value.trim();
     const words = text ? text.split(/\s+/).length : 0;
