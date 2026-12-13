@@ -1,3 +1,4 @@
+
 ---
 import '../styles/global.css';
 
@@ -9,22 +10,36 @@ interface Props {
 
 const {
 	title = 'FreeProLab - Best Free & Pro Software Deals',
-	description = 'Discover the best software, alternatives, guides and professional deals.',
+	description = 'Discover the best software, free alternatives, comparisons, guides and professional deals.',
 	image = '/favicon.svg'
 } = Astro.props;
+
+const navigation = [
+	{ label: 'Home', href: '/' },
+	{ label: 'Get Pro', href: '/get-pro' },
+	{ label: 'Alternatives', href: '/alternatives' },
+	{ label: 'Compare', href: '/compare' },
+	{ label: 'Best Sites', href: '/best-sites' },
+	{ label: 'Guides', href: '/guides' },
+	{ label: 'News', href: '/news' }
+];
+
+const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 
 		<title>{title}</title>
 		<meta name="description" content={description} />
+		<meta name="robots" content="index, follow" />
+		<meta name="theme-color" content="#ffffff" />
 
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
@@ -40,15 +55,462 @@ const {
 	</head>
 
 	<body>
-		<slot />
+		<header class="site-header">
+			<div class="header-inner">
+				<a href="/" class="site-logo" aria-label="FreeProLab Home">
+					<span class="logo-free">Free</span><span class="logo-pro">Pro</span><span class="logo-lab">Lab</span>
+				</a>
+
+				<nav class="main-nav" aria-label="Main navigation">
+					{navigation.map((item) => (
+						<a
+							href={item.href}
+							class:list={[
+								'nav-link',
+								{ 'active': currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href + '/')) }
+							]}
+						>
+							{item.label}
+						</a>
+					))}
+				</nav>
+
+				<div class="header-tools">
+					<label class="language-control">
+						<span class="sr-only">Select language</span>
+						<span class="language-icon">◎</span>
+						<select id="language-selector" aria-label="Select language">
+							<option value="en">EN</option>
+							<option value="fr">FR</option>
+						</select>
+					</label>
+
+					<button
+						type="button"
+						class="theme-toggle"
+						id="theme-toggle"
+						aria-label="Enable dark mode"
+						title="Switch theme"
+					>
+						<span id="theme-icon" aria-hidden="true">☾</span>
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<main class="site-main">
+			<slot />
+		</main>
+
+		<footer class="site-footer">
+			<div class="footer-inner">
+				<div class="footer-top">
+					<div class="footer-brand">
+						<a href="/" class="site-logo footer-logo">
+							<span class="logo-free">Free</span><span class="logo-pro">Pro</span><span class="logo-lab">Lab</span>
+						</a>
+						<p>
+							Discover professional software, free alternatives,
+							comparisons and useful guides to find the right tools.
+						</p>
+					</div>
+
+					<div class="footer-column">
+						<h3>Discover</h3>
+						<a href="/get-pro">Get Pro</a>
+						<a href="/alternatives">Alternatives</a>
+						<a href="/compare">Compare</a>
+						<a href="/best-sites">Best Sites</a>
+					</div>
+
+					<div class="footer-column">
+						<h3>Resources</h3>
+						<a href="/guides">Guides</a>
+						<a href="/news">News</a>
+						<a href="/about">About Us</a>
+						<a href="/contact">Contact</a>
+					</div>
+
+					<div class="footer-column">
+						<h3>Legal &amp; Policies</h3>
+						<a href="/privacy-policy">Privacy Policy</a>
+						<a href="/terms">Terms of Use</a>
+						<a href="/cookie-policy">Cookie Policy</a>
+						<a href="/disclaimer">Disclaimer</a>
+					</div>
+
+					<div class="footer-column">
+						<h3>Transparency</h3>
+						<a href="/editorial-policy">Editorial Policy</a>
+						<a href="/affiliate-disclosure">Affiliate Disclosure</a>
+						<a href="/sitemap.xml">Sitemap</a>
+					</div>
+				</div>
+
+				<div class="footer-bottom">
+					<p>© {new Date().getFullYear()} FreeProLab. All rights reserved.</p>
+					<p>Discover better tools. Work smarter.</p>
+				</div>
+			</div>
+		</footer>
+
+		<script>
+			const themeButton = document.getElementById('theme-toggle');
+			const themeIcon = document.getElementById('theme-icon');
+			const languageSelector = document.getElementById('language-selector');
+
+			function applyTheme(theme) {
+				document.documentElement.dataset.theme = theme;
+				localStorage.setItem('freeprolab-theme', theme);
+
+				if (themeIcon && themeButton) {
+					themeIcon.textContent = theme === 'dark' ? '☀' : '☾';
+					themeButton.setAttribute(
+						'aria-label',
+						theme === 'dark' ? 'Enable light mode' : 'Enable dark mode'
+					);
+				}
+			}
+
+			const savedTheme = localStorage.getItem('freeprolab-theme');
+			applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+			themeButton?.addEventListener('click', () => {
+				const currentTheme = document.documentElement.dataset.theme;
+				applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+			});
+
+			const savedLanguage = localStorage.getItem('freeprolab-language');
+
+			if (languageSelector) {
+				if (savedLanguage) {
+					languageSelector.value = savedLanguage;
+				}
+
+				languageSelector.addEventListener('change', () => {
+					localStorage.setItem('freeprolab-language', languageSelector.value);
+					document.documentElement.lang = languageSelector.value;
+				});
+			}
+		</script>
 	</body>
 </html>
 
 <style>
+	:root {
+		color-scheme: light;
+		--page-bg: #ffffff;
+		--surface: #ffffff;
+		--surface-soft: #f8fafc;
+		--text-main: #172033;
+		--text-muted: #64748b;
+		--border: #e5e7eb;
+		--blue: #2563eb;
+		--blue-soft: #eff6ff;
+	}
+
+	:root[data-theme='dark'] {
+		color-scheme: dark;
+		--page-bg: #111827;
+		--surface: #1f2937;
+		--surface-soft: #172033;
+		--text-main: #f1f5f9;
+		--text-muted: #a8b4c5;
+		--border: #374151;
+		--blue: #60a5fa;
+		--blue-soft: #1e3a5f;
+	}
+
+	* {
+		box-sizing: border-box;
+	}
+
 	html,
 	body {
 		margin: 0;
 		width: 100%;
-		height: 100%;
+		min-height: 100%;
+	}
+
+	body {
+		background: var(--page-bg);
+		color: var(--text-main);
+		font-family: Arial, Helvetica, sans-serif;
+		transition: background 0.2s ease, color 0.2s ease;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		width: 100%;
+		background: var(--surface);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.header-inner {
+		width: min(1440px, 96%);
+		min-height: 82px;
+		margin: 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+	}
+
+	.site-logo {
+		flex-shrink: 0;
+		font-size: 25px;
+		font-weight: 800;
+		letter-spacing: -1.2px;
+	}
+
+	.logo-free {
+		color: var(--text-main);
+	}
+
+	.logo-pro {
+		color: var(--blue);
+	}
+
+	.logo-lab {
+		color: var(--text-muted);
+	}
+
+	.main-nav {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 7px;
+		margin-left: auto;
+		margin-right: auto;
+	}
+
+	.nav-link {
+		padding: 12px 13px;
+		border-radius: 9px;
+		color: var(--text-muted);
+		font-size: 14px;
+		font-weight: 650;
+		white-space: nowrap;
+		transition: color 0.2s ease, background 0.2s ease;
+	}
+
+	.nav-link:hover,
+	.nav-link.active {
+		color: var(--blue);
+		background: var(--blue-soft);
+	}
+
+	.header-tools {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 10px;
+		flex-shrink: 0;
+	}
+
+	.language-control {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		padding: 8px 9px;
+		border: 1px solid var(--border);
+		border-radius: 9px;
+		background: var(--surface);
+		color: var(--text-main);
+	}
+
+	.language-icon {
+		font-size: 17px;
+		color: var(--blue);
+	}
+
+	.language-control select {
+		width: 42px;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: var(--text-main);
+		font-size: 13px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.theme-toggle {
+		width: 39px;
+		height: 39px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border: 1px solid var(--border);
+		border-radius: 9px;
+		background: var(--surface);
+		color: var(--text-main);
+		font-size: 21px;
+		cursor: pointer;
+		transition: background 0.2s ease, border 0.2s ease;
+	}
+
+	.theme-toggle:hover {
+		background: var(--blue-soft);
+		border-color: var(--blue);
+	}
+
+	.site-main {
+		min-height: 60vh;
+	}
+
+	.site-footer {
+		margin-top: 70px;
+		background: var(--surface-soft);
+		border-top: 1px solid var(--border);
+	}
+
+	.footer-inner {
+		width: min(1200px, 92%);
+		margin: 0 auto;
+		padding: 52px 0 20px;
+	}
+
+	.footer-top {
+		display: grid;
+		grid-template-columns: 1.7fr repeat(4, 1fr);
+		gap: 35px;
+		padding-bottom: 40px;
+	}
+
+	.footer-brand p {
+		max-width: 290px;
+		margin-top: 16px;
+		color: var(--text-muted);
+		font-size: 14px;
+		line-height: 1.8;
+	}
+
+	.footer-column {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+	}
+
+	.footer-column h3 {
+		margin: 4px 0 8px;
+		color: var(--text-main);
+		font-size: 14px;
+		font-weight: 750;
+	}
+
+	.footer-column a {
+		color: var(--text-muted);
+		font-size: 13px;
+		transition: color 0.2s ease;
+	}
+
+	.footer-column a:hover {
+		color: var(--blue);
+	}
+
+	.footer-bottom {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 15px;
+		padding-top: 20px;
+		border-top: 1px solid var(--border);
+		color: var(--text-muted);
+		font-size: 12px;
+	}
+
+	.footer-bottom p {
+		margin: 0;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	@media (max-width: 1100px) {
+		.header-inner {
+			gap: 12px;
+		}
+
+		.main-nav {
+			gap: 2px;
+		}
+
+		.nav-link {
+			padding: 10px 8px;
+			font-size: 13px;
+		}
+
+		.footer-top {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	@media (max-width: 760px) {
+		.header-inner {
+			width: 94%;
+			min-height: auto;
+			padding: 15px 0;
+			flex-wrap: wrap;
+			gap: 14px;
+		}
+
+		.site-logo {
+			font-size: 23px;
+		}
+
+		.header-tools {
+			margin-left: auto;
+		}
+
+		.main-nav {
+			order: 3;
+			width: 100%;
+			justify-content: flex-start;
+			overflow-x: auto;
+			padding: 3px 0 7px;
+		}
+
+		.nav-link {
+			padding: 10px 12px;
+			font-size: 13px;
+		}
+
+		.footer-top {
+			grid-template-columns: repeat(2, 1fr);
+			gap: 28px 20px;
+		}
+
+		.footer-brand {
+			grid-column: 1 / -1;
+		}
+
+		.footer-bottom {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+	}
+
+	@media (max-width: 420px) {
+		.footer-top {
+			grid-template-columns: 1fr 1fr;
+		}
 	}
 </style>
