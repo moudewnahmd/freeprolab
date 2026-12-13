@@ -1,1 +1,143 @@
 
+---
+import { env } from 'cloudflare:workers';
+
+let software = [];
+let error = '';
+
+try {
+  const result = await env.DB.prepare(`
+    SELECT
+      software.id,
+      software.name,
+      software.slug,
+      software.pricing,
+      software.rating,
+      software.is_published,
+      categories.name AS category_name
+    FROM software
+    LEFT JOIN categories
+      ON software.category_id = categories.id
+    ORDER BY software.created_at DESC
+  `).all();
+
+  software = result.results ?? [];
+} catch (e) {
+  console.error('Software loading error:', e);
+  error = 'Unable to load software from the database.';
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Manage Software | FreeProLab</title>
+  </head>
+
+  <body class="min-h-screen bg-gray-950 text-white">
+    <main class="mx-auto max-w-7xl px-6 py-10">
+
+      <header class="mb-10">
+        <a href="/deboo" class="text-sm text-blue-400">
+          ← Back to Dashboard
+        </a>
+
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-semibold text-blue-400">
+              FREEPROLAB ADMIN
+            </p>
+            <h1 class="mt-2 text-3xl font-bold">
+              Software Management
+            </h1>
+            <p class="mt-2 text-gray-400">
+              Manage all software tools on your website.
+            </p>
+          </div>
+
+          <a
+            href="/deboo/software/new"
+            class="rounded-lg bg-blue-600 px-5 py-3 font-semibold hover:bg-blue-500"
+          >
+            + Add Software
+          </a>
+        </div>
+      </header>
+
+      <section class="mb-6 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-xl border border-gray-800 bg-gray-900 p-5">
+          <p class="text-sm text-gray-400">Total software</p>
+          <p class="mt-2 text-3xl font-bold">{software.length}</p>
+        </div>
+
+        <div class="rounded-xl border border-gray-800 bg-gray-900 p-5">
+          <p class="text-sm text-gray-400">Published software</p>
+          <p class="mt-2 text-3xl font-bold">
+            {software.filter((item) => item.is_published).length}
+          </p>
+        </div>
+      </section>
+
+      <section class="overflow-hidden rounded-xl border border-gray-800 bg-gray-900">
+        <div class="border-b border-gray-800 p-5">
+          <h2 class="text-lg font-semibold">All Software</h2>
+        </div>
+
+        {error ? (
+          <p class="p-6 text-red-400">{error}</p>
+        ) : software.length === 0 ? (
+          <div class="p-10 text-center">
+            <h3 class="text-lg font-semibold">No software yet</h3>
+            <p class="mt-2 text-sm text-gray-400">
+              Add your first software tool to get started.
+            </p>
+          </div>
+        ) : (
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-gray-800 text-gray-300">
+                <tr>
+                  <th class="px-5 py-4">Name</th>
+                  <th class="px-5 py-4">Category</th>
+                  <th class="px-5 py-4">Pricing</th>
+                  <th class="px-5 py-4">Rating</th>
+                  <th class="px-5 py-4">Status</th>
+                </tr>
+              </thead>
+
+              <tbody class="divide-y divide-gray-800">
+                {software.map((item) => (
+                  <tr>
+                    <td class="px-5 py-4 font-medium">
+                      {item.name}
+                    </td>
+                    <td class="px-5 py-4 text-gray-400">
+                      {item.category_name || '—'}
+                    </td>
+                    <td class="px-5 py-4 text-gray-400">
+                      {item.pricing || '—'}
+                    </td>
+                    <td class="px-5 py-4 text-gray-400">
+                      {item.rating ?? '—'}
+                    </td>
+                    <td class="px-5 py-4">
+                      {item.is_published ? (
+                        <span class="text-green-400">Published</span>
+                      ) : (
+                        <span class="text-yellow-400">Draft</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+    </main>
+  </body>
+</html>
+
