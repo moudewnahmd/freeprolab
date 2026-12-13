@@ -1,0 +1,540 @@
+
+---
+import '../../../styles/global.css';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+type Software = {
+  id: number;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  category_name: string | null;
+  pricing_details: string | null;
+  free_plan: string | null;
+  core_features: string | null;
+  advanced_features: string | null;
+  ai_features: string | null;
+  ease_of_use: string | null;
+  performance: string | null;
+  output_quality: string | null;
+  templates_resources: string | null;
+  collaboration: string | null;
+  integrations: string | null;
+  compatibility: string | null;
+  security_privacy: string | null;
+  support_documentation: string | null;
+  pros: string | null;
+  cons: string | null;
+  best_for: string | null;
+  unique_strengths: string | null;
+  sources: string | null;
+  verified_at: string | null;
+};
+
+const id = Number(Astro.params.id);
+let software: Software | null = null;
+let loadError = false;
+
+if (Number.isInteger(id) && id > 0) {
+  try {
+    const result = await env.DB.prepare(`
+      SELECT
+        s.id,
+        s.name,
+        s.slug,
+        s.logo_url,
+        c.name AS category_name,
+        sc.pricing_details,
+        sc.free_plan,
+        sc.core_features,
+        sc.advanced_features,
+        sc.ai_features,
+        sc.ease_of_use,
+        sc.performance,
+        sc.output_quality,
+        sc.templates_resources,
+        sc.collaboration,
+        sc.integrations,
+        sc.compatibility,
+        sc.security_privacy,
+        sc.support_documentation,
+        sc.pros,
+        sc.cons,
+        sc.best_for,
+        sc.unique_strengths,
+        sc.sources,
+        sc.verified_at
+      FROM software s
+      LEFT JOIN categories c ON c.id = s.category_id
+      LEFT JOIN software_comparison sc ON sc.software_id = s.id
+      WHERE s.id = ?
+      LIMIT 1
+    `).bind(id).first();
+
+    software = result as Software | null;
+  } catch (error) {
+    console.error('Comparison edit loading error:', error);
+    loadError = true;
+  }
+}
+
+const sections = [
+  {
+    title: 'Pricing & Plans',
+    description: 'Information about pricing and free access.',
+    fields: [
+      {
+        key: 'pricing_details',
+        label: 'Pricing details',
+        placeholder: 'Describe the available pricing plans, prices, billing options and subscriptions.',
+      },
+      {
+        key: 'free_plan',
+        label: 'Free plan',
+        placeholder: 'Describe what users can access for free, including limitations.',
+      },
+    ],
+  },
+  {
+    title: 'Features & Capabilities',
+    description: 'Compare the main and advanced capabilities.',
+    fields: [
+      {
+        key: 'core_features',
+        label: 'Core features',
+        placeholder: 'List the main features of this software.',
+      },
+      {
+        key: 'advanced_features',
+        label: 'Advanced features',
+        placeholder: 'Describe advanced tools and professional capabilities.',
+      },
+      {
+        key: 'ai_features',
+        label: 'AI features',
+        placeholder: 'Describe AI-powered features and their availability.',
+      },
+      {
+        key: 'templates_resources',
+        label: 'Templates & resources',
+        placeholder: 'Describe templates, libraries, tutorials and available resources.',
+      },
+    ],
+  },
+  {
+    title: 'Performance & Experience',
+    description: 'Evaluate usability, performance and output quality.',
+    fields: [
+      {
+        key: 'ease_of_use',
+        label: 'Ease of use',
+        placeholder: 'Describe the learning curve and user experience.',
+      },
+      {
+        key: 'performance',
+        label: 'Performance',
+        placeholder: 'Describe speed, stability and overall performance.',
+      },
+      {
+        key: 'output_quality',
+        label: 'Output quality',
+        placeholder: 'Describe the quality of the results produced.',
+      },
+    ],
+  },
+  {
+    title: 'Collaboration & Compatibility',
+    description: 'Describe integrations, teamwork and supported platforms.',
+    fields: [
+      {
+        key: 'collaboration',
+        label: 'Collaboration',
+        placeholder: 'Describe team features, sharing and collaboration options.',
+      },
+      {
+        key: 'integrations',
+        label: 'Integrations',
+        placeholder: 'List the main third-party integrations.',
+      },
+      {
+        key: 'compatibility',
+        label: 'Compatibility',
+        placeholder: 'Describe supported operating systems, devices and browsers.',
+      },
+    ],
+  },
+  {
+    title: 'Security & Support',
+    description: 'Information about privacy, security and customer assistance.',
+    fields: [
+      {
+        key: 'security_privacy',
+        label: 'Security & privacy',
+        placeholder: 'Describe security measures, privacy policies and data protection.',
+      },
+      {
+        key: 'support_documentation',
+        label: 'Support & documentation',
+        placeholder: 'Describe customer support, documentation and available assistance.',
+      },
+    ],
+  },
+  {
+    title: 'Evaluation',
+    description: 'Summarize the strengths, weaknesses and ideal use cases.',
+    fields: [
+      {
+        key: 'pros',
+        label: 'Advantages',
+        placeholder: 'List the main advantages. One item per line.',
+      },
+      {
+        key: 'cons',
+        label: 'Disadvantages',
+        placeholder: 'List the limitations and disadvantages. One item per line.',
+      },
+      {
+        key: 'best_for',
+        label: 'Best for',
+        placeholder: 'Describe the users and situations for which this software is best suited.',
+      },
+      {
+        key: 'unique_strengths',
+        label: 'Unique strengths',
+        placeholder: 'Explain what makes this software different from competitors.',
+      },
+    ],
+  },
+  {
+    title: 'Sources & Verification',
+    description: 'Keep comparison information reliable and up to date.',
+    fields: [
+      {
+        key: 'sources',
+        label: 'Sources',
+        placeholder: 'Add the URLs of official documentation, pricing pages and reliable sources. One URL per line.',
+      },
+      {
+        key: 'verified_at',
+        label: 'Last verification date',
+        placeholder: 'YYYY-MM-DD',
+      },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>
+    {software ? `Edit ${software.name} Comparison` : 'Comparison Not Found'} | FreeProLab Admin
+  </title>
+</head>
+
+<body class="min-h-screen bg-slate-950 text-slate-100">
+  <div class="min-h-screen lg:flex">
+
+    <!-- Sidebar -->
+    <aside class="w-full border-b border-white/10 bg-slate-900 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col lg:border-b-0 lg:border-r">
+      <div class="flex items-center gap-3 border-b border-white/10 px-6 py-6">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 text-lg font-black">F</div>
+        <div>
+          <div class="text-lg font-bold tracking-tight">FreeProLab</div>
+          <div class="text-xs text-slate-400">Administration</div>
+        </div>
+      </div>
+
+      <div class="px-4 py-5">
+        <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+          Workspace
+        </p>
+
+        <nav class="space-y-1">
+          <a href="/deboo" class="admin-link">
+            <span class="admin-icon">⌂</span>
+            Dashboard
+          </a>
+
+          <a href="/deboo/software" class="admin-link">
+            <span class="admin-icon">▦</span>
+            Software
+          </a>
+
+          <a href="/deboo/compare" class="admin-link admin-active">
+            <span class="admin-icon">⇄</span>
+            Compare
+          </a>
+
+          <a href="/deboo/categories" class="admin-link">
+            <span class="admin-icon">◈</span>
+            Categories
+          </a>
+
+          <a href="/deboo/articles" class="admin-link">
+            <span class="admin-icon">▤</span>
+            Articles
+          </a>
+
+          <a href="/deboo/settings" class="admin-link">
+            <span class="admin-icon">⚙</span>
+            Settings
+          </a>
+        </nav>
+      </div>
+
+      <div class="mt-auto hidden p-4 lg:block">
+        <div class="rounded-2xl border border-blue-400/15 bg-gradient-to-br from-blue-500/10 to-violet-500/10 p-4">
+          <div class="mb-2 text-sm font-semibold text-white">FreeProLab CMS</div>
+          <p class="text-xs leading-5 text-slate-400">
+            Manage your software comparison information.
+          </p>
+          <a href="/" target="_blank" class="mt-3 inline-block text-xs font-semibold text-blue-300 hover:text-blue-200">
+            View website ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="min-w-0 flex-1 px-4 py-7 sm:px-7 lg:ml-64 lg:px-10">
+
+      {#if loadError}
+        <div class="rounded-2xl border border-red-500/20 bg-red-500/10 p-8">
+          <h1 class="text-xl font-bold text-red-300">Unable to load comparison</h1>
+          <p class="mt-2 text-sm text-slate-400">
+            A database error occurred while loading this software.
+          </p>
+          <a href="/deboo/compare" class="mt-5 inline-block rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white">
+            Back to Compare
+          </a>
+        </div>
+      {:else if !software}
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
+          <div class="text-3xl">⇄</div>
+          <h1 class="mt-4 text-xl font-bold">Software not found</h1>
+          <p class="mt-2 text-sm text-slate-400">
+            The requested software does not exist.
+          </p>
+          <a href="/deboo/compare" class="mt-5 inline-block rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white">
+            Back to Compare
+          </a>
+        </div>
+      {:else}
+
+        <header class="mb-8">
+          <a href="/deboo/compare" class="text-sm font-medium text-blue-400 hover:text-blue-300">
+            ← Back to Compare
+          </a>
+
+          <div class="mt-5 flex flex-wrap items-center gap-4">
+            {#if software.logo_url}
+              <img
+                src={software.logo_url}
+                alt=""
+                class="h-14 w-14 rounded-xl border border-slate-700 bg-white object-contain p-2"
+              />
+            {:else}
+              <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-800 text-xl font-bold text-blue-400">
+                {software.name.charAt(0).toUpperCase()}
+              </div>
+            {/if}
+
+            <div>
+              <p class="text-xs font-bold uppercase tracking-widest text-blue-400">
+                Comparison management
+              </p>
+              <h1 class="mt-1 text-3xl font-bold tracking-tight">
+                {software.name}
+              </h1>
+              <p class="mt-1 text-sm text-slate-400">
+                {software.category_name || 'Uncategorized'} · Software ID: {software.id}
+              </p>
+            </div>
+          </div>
+
+          <p class="mt-5 max-w-2xl text-sm leading-6 text-slate-400">
+            Complete the information below. These details will be used by the public comparison tool.
+          </p>
+        </header>
+
+        <form id="comparison-form" class="space-y-6">
+
+          <input type="hidden" name="software_id" value={software.id} />
+
+          {sections.map((section, index) => (
+            <section class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+              <div class="border-b border-slate-800 px-5 py-5 sm:px-7">
+                <div class="flex items-center gap-3">
+                  <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-sm font-bold text-blue-400">
+                    {index + 1}
+                  </span>
+                  <div>
+                    <h2 class="font-semibold text-white">{section.title}</h2>
+                    <p class="mt-1 text-xs text-slate-500">{section.description}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid gap-6 p-5 sm:grid-cols-2 sm:p-7">
+                {section.fields.map((field) => (
+                  <div class="space-y-2">
+                    <label
+                      for={field.key}
+                      class="block text-sm font-semibold text-slate-200"
+                    >
+                      {field.label}
+                    </label>
+
+                    <textarea
+                      id={field.key}
+                      name={field.key}
+                      rows={field.key === 'sources' || field.key === 'pricing_details' ? 5 : 4}
+                      placeholder={field.placeholder}
+                      class="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm leading-6 text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
+                    >{software[field.key] ?? ''}</textarea>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+
+          <!-- Save actions -->
+          <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-700 bg-slate-900/95 p-4 shadow-2xl backdrop-blur">
+            <div>
+              <p class="text-sm font-semibold text-white">Save comparison information</p>
+              <p class="mt-1 text-xs text-slate-500">
+                Changes will be saved to the database.
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <a
+                href="/deboo/compare"
+                class="rounded-lg border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:bg-slate-800"
+              >
+                Cancel
+              </a>
+
+              <button
+                id="save-comparison"
+                type="submit"
+                class="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Save Comparison
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="save-message"
+            class="hidden rounded-xl border px-4 py-3 text-sm"
+            role="status"
+          ></div>
+
+        </form>
+      {/if}
+
+      <p class="mt-8 text-xs text-slate-600">
+        FreeProLab Administration · Compare Management
+      </p>
+    </main>
+  </div>
+
+  <script>
+    const form = document.querySelector('#comparison-form');
+    const saveButton = document.querySelector('#save-comparison');
+    const message = document.querySelector('#save-message');
+
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      if (!form || !saveButton || !message) return;
+
+      const originalText = saveButton.textContent;
+
+      saveButton.disabled = true;
+      saveButton.textContent = 'Saving...';
+      message.className = 'hidden';
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        const response = await fetch('/api/deboo/comparison', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || 'Could not save comparison information.');
+        }
+
+        message.className =
+          'rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300';
+
+        message.textContent = 'Comparison information saved successfully.';
+
+      } catch (error) {
+        message.className =
+          'rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300';
+
+        message.textContent =
+          error instanceof Error ? error.message : 'An unexpected error occurred.';
+
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = originalText || 'Save Comparison';
+      }
+    });
+  </script>
+
+  <style is:global>
+    .admin-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .admin-link:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    .admin-link.admin-active {
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+    }
+
+    .admin-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 16px;
+    }
+  </style>
+</body>
+</html>
