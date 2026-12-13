@@ -1,1 +1,1255 @@
 
+---
+import Layout from '../../layouts/Layout.astro';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+type Software = {
+  id: number;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  short_description: string | null;
+  pricing: string | null;
+  category_id: number | null;
+  category_name: string | null;
+};
+
+type Article = {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  cover_image_url: string | null;
+  software_name: string | null;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+const PAGE_SIZE = 12;
+
+const softwareResult = await env.DB.prepare(`
+  SELECT
+    s.id,
+    s.name,
+    s.slug,
+    s.logo_url,
+    s.short_description,
+    s.pricing,
+    s.category_id,
+    c.name AS category_name
+  FROM software s
+  LEFT JOIN categories c ON c.id = s.category_id
+  WHERE s.is_published = 1
+  ORDER BY s.name ASC
+`).all<Software>();
+
+const softwareList = softwareResult.results ?? [];
+
+const articleResult = await env.DB.prepare(`
+  SELECT
+    a.id,
+    a.title,
+    a.slug,
+    a.excerpt,
+    a.cover_image_url,
+    s.name AS software_name,
+    a.published_at,
+    a.created_at,
+    a.updated_at
+  FROM articles a
+  LEFT JOIN software s ON s.id = a.software_id
+  WHERE a.type = 'compare'
+    AND a.is_published = 1
+  ORDER BY
+    COALESCE(a.published_at, a.updated_at, a.created_at) DESC,
+    a.id DESC
+`).all<Article>();
+
+const articles = articleResult.results ?? [];
+
+function formatDate(date: string | null) {
+  if (!date) return 'Date not specified';
+
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return '';
+
+  return parsed.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+---
+
+<Layout
+  title="Compare Software – Find the Best Tool for Your Needs | FreeProLab"
+  description="Compare software tools side by side. Explore pricing, features, usability, integrations and more to find the right software for your needs."
+>
+  <main class="compare-page">
+
+    <!-- PAGE INTRO -->
+    <section class="page-header">
+      <div class="eyebrow">FREEPROLAB / SOFTWARE COMPARISON</div>
+      <h1>Compare Software Side by Side</h1>
+      <p>
+        Compare software tools from the same category, explore their
+        differences and find the right solution for your needs.
+      </p>
+    </section>
+
+    <!-- INTERACTIVE COMPARATOR -->
+    <section class="comparator-section">
+      <div class="section-heading">
+        <span class="section-label">INTERACTIVE COMPARISON</span>
+        <h2>Which Tool Is Better for You?</h2>
+        <p>
+          Choose a software tool to see other tools from the same category.
+        </p>
+      </div>
+
+      <div class="comparison-builder">
+
+        <div class="tool-picker">
+          <label for="software-a">First software</label>
+
+          <div class="picker-control">
+            <div class="selected-logo" id="logo-a">
+              <span>1</span>
+            </div>
+
+            <select id="software-a">
+              <option value="">Choose first software</option>
+              {softwareList.map((item) => (
+                <option
+                  value={item.id}
+                  data-name={item.name}
+                  data-logo={item.logo_url ?? ''}
+                  data-category={item.category_name ?? ''}
+                  data-category-id={item.category_id ?? ''}
+                  data-description={item.short_description ?? ''}
+                  data-pricing={item.pricing ?? ''}
+                >
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div class="selected-name" id="name-a">Select a software</div>
+        </div>
+
+        <div class="versus">
+          <span>VS</span>
+        </div>
+
+        <div class="tool-picker">
+          <label for="software-b">Second software</label>
+
+          <div class="picker-control">
+            <div class="selected-logo" id="logo-b">
+              <span>2</span>
+            </div>
+
+            <select id="software-b">
+              <option value="">Choose second software</option>
+              {softwareList.map((item) => (
+                <option
+                  value={item.id}
+                  data-name={item.name}
+                  data-logo={item.logo_url ?? ''}
+                  data-category={item.category_name ?? ''}
+                  data-category-id={item.category_id ?? ''}
+                  data-description={item.short_description ?? ''}
+                  data-pricing={item.pricing ?? ''}
+                >
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div class="selected-name" id="name-b">Select a software</div>
+        </div>
+
+      </div>
+
+      <div class="compare-action">
+        <button type="button" id="compare-button">
+          Compare Now <span>→</span>
+        </button>
+        <p id="compare-error" role="alert"></p>
+      </div>
+
+      <!-- COMPARISON REPORT -->
+      <div id="comparison-report" class="comparison-report" hidden>
+
+        <div class="report-header">
+          <div>
+            <span class="section-label">YOUR COMPARISON REPORT</span>
+            <h2 id="report-title">Software Comparison</h2>
+            <p>
+              A side-by-side overview based on the information currently
+              available in FreeProLab.
+            </p>
+          </div>
+        </div>
+
+        <div class="report-table-wrapper">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Comparison Criteria</th>
+                <th id="table-name-a">Software A</th>
+                <th id="table-name-b">Software B</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="report-notice">
+          <strong>Important:</strong>
+          FreeProLab only displays verified information available in its
+          database. Missing details are marked as "Not specified" or
+          "Needs verification". Always check the official software websites
+          before making a purchasing decision.
+        </div>
+
+        <div class="verdict-section">
+          <h3>Which One Should You Choose?</h3>
+          <p>
+            The best choice depends on your needs, budget and required
+            features. The information currently available may not be
+            sufficient to declare one tool the overall winner.
+          </p>
+
+          <div class="verdict-grid">
+            <div class="verdict-item">
+              <h4>For Free Users</h4>
+              <p>
+                Check each tool's free plan and limitations before choosing.
+                Detailed free-plan information needs verification.
+              </p>
+            </div>
+
+            <div class="verdict-item">
+              <h4>For Beginners</h4>
+              <p>
+                Compare ease of use, learning resources and available
+                support. These details are not yet documented.
+              </p>
+            </div>
+
+            <div class="verdict-item">
+              <h4>For Professionals</h4>
+              <p>
+                Review advanced features, integrations and output quality.
+                More verified information is needed.
+              </p>
+            </div>
+
+            <div class="verdict-item">
+              <h4>For Teams</h4>
+              <p>
+                Check collaboration features, team pricing and security
+                before making a decision.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- EDITORIAL COMPARISON ARTICLES -->
+    <section class="articles-section">
+      <div class="articles-heading">
+        <div>
+          <span class="section-label">COMPARISON GUIDES</span>
+          <h2>Latest Software Comparisons</h2>
+          <p>
+            Read detailed comparisons, discover important differences
+            and explore which tools are worth considering.
+          </p>
+        </div>
+
+        <span class="article-count">
+          {articles.length} {articles.length === 1 ? 'article' : 'articles'}
+        </span>
+      </div>
+
+      {articles.length > 0 ? (
+        <>
+          <div class="articles-list" id="compare-articles-list">
+            {articles.map((article) => (
+              <article class="article-item">
+                <a
+                  href={`/compare/${article.slug}`}
+                  class="article-image"
+                  aria-label={`Read ${article.title}`}
+                >
+                  {article.cover_image_url ? (
+                    <img
+                      src={article.cover_image_url}
+                      alt={article.title}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div class="image-placeholder">
+                      <span>FreeProLab</span>
+                    </div>
+                  )}
+                </a>
+
+                <div class="article-content">
+                  <div class="article-meta">
+                    <span>{formatDate(article.published_at || article.updated_at || article.created_at)}</span>
+                    {article.software_name && (
+                      <>
+                        <span class="meta-dot">·</span>
+                        <span>{article.software_name}</span>
+                      </>
+                    )}
+                  </div>
+
+                  <h3>
+                    <a href={`/compare/${article.slug}`}>
+                      {article.title}
+                    </a>
+                  </h3>
+
+                  {article.excerpt && (
+                    <p>{article.excerpt}</p>
+                  )}
+
+                  <a
+                    href={`/compare/${article.slug}`}
+                    class="read-link"
+                  >
+                    Read comparison <span>→</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="pagination" id="compare-pagination">
+            <button type="button" id="previous-page" disabled>
+              ← Previous
+            </button>
+            <div id="page-numbers"></div>
+            <button type="button" id="next-page">
+              Next →
+            </button>
+          </div>
+        </>
+      ) : (
+        <div class="empty-articles">
+          <h3>New comparison guides are coming soon</h3>
+          <p>
+            We are preparing detailed software comparisons to help you
+            make better decisions.
+          </p>
+        </div>
+      )}
+    </section>
+
+  </main>
+</Layout>
+
+<script>
+  const selectA = document.querySelector('#software-a') as HTMLSelectElement;
+  const selectB = document.querySelector('#software-b') as HTMLSelectElement;
+  const compareButton = document.querySelector('#compare-button') as HTMLButtonElement;
+  const report = document.querySelector('#comparison-report') as HTMLDivElement;
+  const errorMessage = document.querySelector('#compare-error') as HTMLParagraphElement;
+
+  function getSelectedData(select: HTMLSelectElement) {
+    const option = select.selectedOptions[0];
+
+    if (!option || !option.value) return null;
+
+    return {
+      id: option.value,
+      name: option.dataset.name || option.textContent || 'Software',
+      logo: option.dataset.logo || '',
+      category: option.dataset.category || '',
+      categoryId: option.dataset.categoryId || '',
+      description: option.dataset.description || '',
+      pricing: option.dataset.pricing || '',
+    };
+  }
+
+  function updateSelectedPreview(
+    select: HTMLSelectElement,
+    logoElement: HTMLElement,
+    nameElement: HTMLElement,
+    placeholder: string
+  ) {
+    const software = getSelectedData(select);
+
+    nameElement.textContent = software?.name || placeholder;
+    logoElement.innerHTML = '';
+
+    if (software?.logo) {
+      const image = document.createElement('img');
+      image.src = software.logo;
+      image.alt = software.name;
+      image.loading = 'lazy';
+      logoElement.appendChild(image);
+    } else {
+      const letter = document.createElement('span');
+      letter.textContent = software?.name?.charAt(0).toUpperCase() || '?';
+      logoElement.appendChild(letter);
+    }
+  }
+
+  function updateSelectors() {
+    const selectedA = getSelectedData(selectA);
+    const selectedB = getSelectedData(selectB);
+
+    // Reset B if its category no longer matches A.
+    if (
+      selectedA &&
+      selectedB &&
+      (
+        !selectedA.categoryId ||
+        selectedA.categoryId !== selectedB.categoryId
+      )
+    ) {
+      selectB.value = '';
+    }
+
+    // Reset A if its category no longer matches B.
+    const currentA = getSelectedData(selectA);
+    const currentB = getSelectedData(selectB);
+
+    if (
+      currentA &&
+      currentB &&
+      (
+        !currentB.categoryId ||
+        currentA.categoryId !== currentB.categoryId
+      )
+    ) {
+      selectA.value = '';
+    }
+
+    const finalA = getSelectedData(selectA);
+    const finalB = getSelectedData(selectB);
+
+    // Filter B using A's category.
+    Array.from(selectB.options).forEach((option) => {
+      if (!option.value) return;
+
+      const sameCategory =
+        !finalA ||
+        (
+          finalA.categoryId !== '' &&
+          option.dataset.categoryId === finalA.categoryId
+        );
+
+      const differentSoftware = option.value !== selectA.value;
+
+      option.hidden = !sameCategory || !differentSoftware;
+      option.disabled = !sameCategory || !differentSoftware;
+    });
+
+    // Filter A using B's category.
+    Array.from(selectA.options).forEach((option) => {
+      if (!option.value) return;
+
+      const sameCategory =
+        !finalB ||
+        (
+          finalB.categoryId !== '' &&
+          option.dataset.categoryId === finalB.categoryId
+        );
+
+      const differentSoftware = option.value !== selectB.value;
+
+      option.hidden = !sameCategory || !differentSoftware;
+      option.disabled = !sameCategory || !differentSoftware;
+    });
+
+    updateSelectedPreview(
+      selectA,
+      document.querySelector('#logo-a') as HTMLElement,
+      document.querySelector('#name-a') as HTMLElement,
+      'Select a software'
+    );
+
+    updateSelectedPreview(
+      selectB,
+      document.querySelector('#logo-b') as HTMLElement,
+      document.querySelector('#name-b') as HTMLElement,
+      'Select a software'
+    );
+
+    errorMessage.textContent = '';
+
+    // A changed selection means the old report is no longer current.
+    report.hidden = true;
+  }
+
+  selectA.addEventListener('change', updateSelectors);
+  selectB.addEventListener('change', updateSelectors);
+
+  function escapeHTML(value: string) {
+    return value.replace(/[&<>"']/g, (character) => {
+      const entities: Record<string, string> = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      };
+
+      return entities[character];
+    });
+  }
+
+  function getComparisonCriteria(categoryA: string, categoryB: string) {
+    const category = `${categoryA} ${categoryB}`.toLowerCase();
+
+    const criteria = [
+      { label: 'Category', key: 'category' },
+      { label: 'Overview', key: 'description' },
+      { label: 'Pricing and paid plans', key: 'pricing' },
+      { label: 'Free plan and limitations', key: 'free' },
+      { label: 'Core features', key: 'features' },
+      { label: 'Advanced features', key: 'advanced' },
+      { label: 'AI features', key: 'ai' },
+      { label: 'Ease of use', key: 'ease' },
+      { label: 'Performance and reliability', key: 'performance' },
+      { label: 'Output quality and customization', key: 'quality' },
+      { label: 'Templates and resources', key: 'templates' },
+      { label: 'Collaboration and team features', key: 'collaboration' },
+      { label: 'Integrations', key: 'integrations' },
+      { label: 'Platform compatibility', key: 'platforms' },
+      { label: 'Security and privacy', key: 'security' },
+      { label: 'Customer support', key: 'support' },
+      { label: 'Best use cases', key: 'audience' },
+      { label: 'Value for money', key: 'value' },
+    ];
+
+    const isDesignCategory = /design|graphic|photo|video|image|creative|presentation|canvas/.test(category);
+    const isBusinessCategory = /business|crm|project|management|team|productivity|marketing/.test(category);
+    const isDeveloperCategory = /developer|development|code|programming|hosting|database/.test(category);
+
+    return criteria.filter((item) => {
+      if (item.key === 'templates') {
+        return isDesignCategory || isBusinessCategory;
+      }
+
+      if (item.key === 'collaboration') {
+        return isBusinessCategory || isDesignCategory || isDeveloperCategory;
+      }
+
+      return true;
+    });
+  }
+
+  function getValue(
+    software: NonNullable<ReturnType<typeof getSelectedData>>,
+    key: string
+  ) {
+    if (key === 'category') {
+      return software.category || 'Not specified';
+    }
+
+    if (key === 'description') {
+      return software.description || 'Not specified in FreeProLab database';
+    }
+
+    if (key === 'pricing') {
+      return software.pricing || 'Needs verification';
+    }
+
+    return 'Needs verification';
+  }
+
+  function renderComparison() {
+    const softwareA = getSelectedData(selectA);
+    const softwareB = getSelectedData(selectB);
+
+    if (!softwareA || !softwareB) {
+      errorMessage.textContent = 'Please select two software tools to compare.';
+      report.hidden = true;
+      return;
+    }
+
+    if (
+      !softwareA.categoryId ||
+      !softwareB.categoryId ||
+      softwareA.categoryId !== softwareB.categoryId
+    ) {
+      errorMessage.textContent = 'Please select two software tools from the same category.';
+      report.hidden = true;
+      return;
+    }
+
+    if (softwareA.id === softwareB.id) {
+      errorMessage.textContent = 'Please select two different software tools.';
+      report.hidden = true;
+      return;
+    }
+
+    errorMessage.textContent = '';
+
+    const title = document.querySelector('#report-title') as HTMLElement;
+    const nameA = document.querySelector('#table-name-a') as HTMLElement;
+    const nameB = document.querySelector('#table-name-b') as HTMLElement;
+    const tableBody = document.querySelector('#comparison-table-body') as HTMLElement;
+
+    title.textContent = `${softwareA.name} vs ${softwareB.name}`;
+    nameA.textContent = softwareA.name;
+    nameB.textContent = softwareB.name;
+
+    const criteria = getComparisonCriteria(
+      softwareA.category,
+      softwareB.category
+    );
+
+    tableBody.innerHTML = criteria.map((item) => {
+      const valueA = escapeHTML(getValue(softwareA, item.key));
+      const valueB = escapeHTML(getValue(softwareB, item.key));
+
+      return `
+        <tr>
+          <th scope="row">${escapeHTML(item.label)}</th>
+          <td>${valueA}</td>
+          <td>${valueB}</td>
+        </tr>
+      `;
+    }).join('');
+
+    report.hidden = false;
+
+    report.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  }
+
+  compareButton.addEventListener('click', renderComparison);
+
+  // Editorial articles pagination
+  const articleList = document.querySelector('#compare-articles-list');
+  const pagination = document.querySelector('#compare-pagination');
+
+  if (articleList && pagination) {
+    const articleItems = Array.from(
+      articleList.querySelectorAll('.article-item')
+    ) as HTMLElement[];
+
+    const previousButton = document.querySelector('#previous-page') as HTMLButtonElement;
+    const nextButton = document.querySelector('#next-page') as HTMLButtonElement;
+    const pageNumbers = document.querySelector('#page-numbers') as HTMLElement;
+
+    const pageSize = 12;
+    const totalPages = Math.ceil(articleItems.length / pageSize);
+    let currentPage = 1;
+
+    function showPage(page: number) {
+      currentPage = page;
+
+      articleItems.forEach((item, index) => {
+        const itemPage = Math.floor(index / pageSize) + 1;
+        item.hidden = itemPage !== currentPage;
+      });
+
+      previousButton.disabled = currentPage === 1;
+      nextButton.disabled = currentPage === totalPages;
+
+      pageNumbers.innerHTML = '';
+
+      for (let number = 1; number <= totalPages; number++) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = String(number);
+
+        if (number === currentPage) {
+          button.classList.add('active');
+          button.setAttribute('aria-current', 'page');
+        }
+
+        button.addEventListener('click', () => showPage(number));
+        pageNumbers.appendChild(button);
+      }
+    }
+
+    previousButton.addEventListener('click', () => {
+      if (currentPage > 1) showPage(currentPage - 1);
+    });
+
+    nextButton.addEventListener('click', () => {
+      if (currentPage < totalPages) showPage(currentPage + 1);
+    });
+
+    if (totalPages > 1) {
+      showPage(1);
+    } else {
+      articleItems.forEach((item) => {
+        item.hidden = false;
+      });
+      pagination.hidden = true;
+    }
+  }
+
+  // Initialize the selectors.
+  updateSelectors();
+</script>
+
+<style>
+  .compare-page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 48px 24px 90px;
+    color: #253247;
+  }
+
+  .page-header {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto 48px;
+  }
+
+  .eyebrow,
+  .section-label {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+  }
+
+  .page-header h1 {
+    margin: 14px 0;
+    color: #17243a;
+    font-size: clamp(32px, 5vw, 44px);
+    line-height: 1.15;
+    letter-spacing: -1.4px;
+  }
+
+  .page-header p,
+  .section-heading > p,
+  .articles-heading p {
+    color: #68758a;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .comparator-section {
+    padding: 34px;
+    background: #fff;
+    border: 1px solid #e7ebf2;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(30, 50, 80, 0.04);
+  }
+
+  .section-heading {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .section-heading h2,
+  .articles-heading h2 {
+    margin: 10px 0;
+    color: #17243a;
+    font-size: 27px;
+    letter-spacing: -0.6px;
+  }
+
+  .section-heading > p {
+    margin: 0;
+  }
+
+  .comparison-builder {
+    display: grid;
+    grid-template-columns: 1fr 90px 1fr;
+    align-items: center;
+    gap: 20px;
+    max-width: 850px;
+    margin: 0 auto;
+  }
+
+  .tool-picker label {
+    display: block;
+    margin-bottom: 10px;
+    color: #35445a;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .picker-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 68px;
+    padding: 10px 14px;
+    border: 1px solid #dce3ed;
+    border-radius: 11px;
+    background: #fff;
+  }
+
+  .selected-logo {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #f0f5ff;
+    color: #2563eb;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .selected-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .picker-control select {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #26364b;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .selected-name {
+    margin-top: 9px;
+    color: #68758a;
+    font-size: 12px;
+  }
+
+  .versus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 25px;
+  }
+
+  .versus span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: #eff5ff;
+    color: #2563eb;
+    font-size: 17px;
+    font-weight: 900;
+  }
+
+  .compare-action {
+    margin-top: 30px;
+    text-align: center;
+  }
+
+  .compare-action button {
+    min-width: 210px;
+    padding: 15px 26px;
+    border: 0;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .compare-action button:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+  }
+
+  .compare-action button span {
+    margin-left: 8px;
+  }
+
+  #compare-error {
+    min-height: 20px;
+    margin: 10px 0 0;
+    color: #dc2626;
+    font-size: 13px;
+  }
+
+  .comparison-report {
+    margin-top: 35px;
+    padding-top: 32px;
+    border-top: 1px solid #e7ebf2;
+  }
+
+  .report-header {
+    margin-bottom: 24px;
+  }
+
+  .report-header h2 {
+    margin: 9px 0;
+    color: #17243a;
+    font-size: 25px;
+  }
+
+  .report-header p {
+    margin: 0;
+    color: #68758a;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .report-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+  }
+
+  .comparison-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .comparison-table th,
+  .comparison-table td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #edf0f5;
+    vertical-align: top;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .comparison-table thead th {
+    background: #f5f8fc;
+    color: #26364b;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .comparison-table tbody th {
+    width: 25%;
+    background: #fafbfd;
+    color: #35445a;
+    font-weight: 700;
+  }
+
+  .comparison-table tbody td {
+    color: #64748b;
+  }
+
+  .comparison-table tr:last-child th,
+  .comparison-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .report-notice {
+    margin-top: 20px;
+    padding: 15px 17px;
+    border: 1px solid #dce8fa;
+    border-radius: 9px;
+    background: #f5f9ff;
+    color: #52647e;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .report-notice strong {
+    color: #294d83;
+  }
+
+  .verdict-section {
+    margin-top: 30px;
+  }
+
+  .verdict-section h3 {
+    margin: 0 0 9px;
+    color: #17243a;
+    font-size: 21px;
+  }
+
+  .verdict-section > p {
+    color: #68758a;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .verdict-item {
+    padding: 17px;
+    border: 1px solid #e7ebf2;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .verdict-item h4 {
+    margin: 0 0 8px;
+    color: #26364b;
+    font-size: 14px;
+  }
+
+  .verdict-item p {
+    margin: 0;
+    color: #68758a;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .articles-section {
+    margin-top: 75px;
+  }
+
+  .articles-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .articles-heading h2 {
+    margin-bottom: 8px;
+  }
+
+  .articles-heading p {
+    max-width: 650px;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .article-count {
+    flex-shrink: 0;
+    padding-bottom: 5px;
+    color: #8491a4;
+    font-size: 12px;
+  }
+
+  .articles-list {
+    border-top: 1px solid #e7ebf2;
+  }
+
+  .article-item {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 26px;
+    padding: 25px 0;
+    border-bottom: 1px solid #e7ebf2;
+  }
+
+  .article-item[hidden] {
+    display: none;
+  }
+
+  .article-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #f1f4f8;
+  }
+
+  .article-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+
+  .article-image:hover img {
+    transform: scale(1.04);
+  }
+
+  .image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: #8a9ab0;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .article-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #8995a7;
+    font-size: 12px;
+  }
+
+  .article-content h3 {
+    margin: 10px 0;
+    color: #17243a;
+    font-size: 20px;
+    line-height: 1.4;
+  }
+
+  .article-content h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .article-content h3 a:hover {
+    color: #2563eb;
+  }
+
+  .article-content > p {
+    margin: 0 0 15px;
+    color: #68758a;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .read-link {
+    margin-top: auto;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .read-link:hover {
+    text-decoration: underline;
+  }
+
+  .read-link span {
+    margin-left: 4px;
+  }
+
+  .empty-articles {
+    padding: 45px 20px;
+    border-top: 1px solid #e7ebf2;
+    border-bottom: 1px solid #e7ebf2;
+    text-align: center;
+  }
+
+  .empty-articles h3 {
+    margin: 0 0 8px;
+    color: #26364b;
+    font-size: 19px;
+  }
+
+  .empty-articles p {
+    margin: 0;
+    color: #68758a;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 30px;
+  }
+
+  .pagination button {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 11px;
+    border: 1px solid #e1e7ef;
+    border-radius: 7px;
+    background: #fff;
+    color: #52647e;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pagination button:hover:not(:disabled),
+  .pagination button.active {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  #page-numbers {
+    display: flex;
+    gap: 6px;
+  }
+
+  @media (max-width: 700px) {
+    .compare-page {
+      padding: 35px 17px 65px;
+    }
+
+    .comparator-section {
+      padding: 23px 16px;
+    }
+
+    .comparison-builder {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .versus {
+      padding: 0;
+    }
+
+    .versus span {
+      width: 42px;
+      height: 42px;
+      font-size: 14px;
+    }
+
+    .verdict-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .articles-heading {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .article-item {
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    .article-image {
+      max-width: 100%;
+    }
+
+    .article-content h3 {
+      font-size: 18px;
+    }
+
+    .pagination {
+      flex-wrap: wrap;
+    }
+  }
+</style>
+
