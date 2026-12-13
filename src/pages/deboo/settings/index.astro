@@ -226,36 +226,68 @@ if (env.DB) {
   </div>
 </Layout>
 
+
 <script>
   const form = document.querySelector<HTMLFormElement>('#settingsForm');
   const message = document.querySelector<HTMLElement>('#saveMessage');
 
-  form?.addEventListener('submit', (event) => {
-    event.preventDefault();
+  if (form) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
 
-    if (!form) return;
+      const button = form.querySelector<HTMLButtonElement>(
+        'button[type="submit"]'
+      );
 
-    const data = Object.fromEntries(new FormData(form).entries());
-    localStorage.setItem('freeprolab_settings', JSON.stringify(data));
-
-    if (message) {
-      message.textContent = 'Settings saved in this browser.';
-      message.className = 'text-sm font-semibold text-emerald-600';
-    }
-  });
-
-  const saved = localStorage.getItem('freeprolab_settings');
-
-  if (saved && form) {
-    try {
-      const data = JSON.parse(saved);
-
-      for (const [key, value] of Object.entries(data)) {
-        const field = form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement | null;
-        if (field) field.value = String(value ?? '');
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Saving...';
       }
-    } catch {
-      localStorage.removeItem('freeprolab_settings');
-    }
+
+      if (message) {
+        message.textContent = 'Saving your settings...';
+        message.className = 'text-sm text-slate-500';
+      }
+
+      try {
+        const data = Object.fromEntries(
+          new FormData(form).entries()
+        );
+
+        const response = await fetch('/api/deboo/settings', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || 'Could not save settings.');
+        }
+
+        if (message) {
+          message.textContent = 'Settings saved successfully!';
+          message.className = 'text-sm font-semibold text-emerald-600';
+        }
+      } catch (error) {
+        console.error('Settings save error:', error);
+
+        if (message) {
+          message.textContent =
+            error instanceof Error
+              ? error.message
+              : 'An unexpected error occurred.';
+          message.className = 'text-sm font-semibold text-red-600';
+        }
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'Save Settings';
+        }
+      }
+    });
   }
 </script>
