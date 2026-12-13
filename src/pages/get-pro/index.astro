@@ -1,6 +1,7 @@
 
 ---
 import Layout from '../../layouts/Layout.astro';
+import SoftwareCard from '../../components/SoftwareCard.astro';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
@@ -19,6 +20,7 @@ type Software = {
   cover_image_url: string | null;
   short_description: string | null;
   pricing: string | null;
+  rating: number | null;
   is_featured: number;
   category_id: number | null;
   category_name: string | null;
@@ -47,6 +49,7 @@ try {
         s.cover_image_url,
         s.short_description,
         s.pricing,
+        s.rating,
         s.is_featured,
         s.category_id,
         c.name AS category_name
@@ -75,7 +78,9 @@ const totalSoftware = software.length;
     <section class="getpro-hero">
       <div class="hero-content">
         <span class="eyebrow">DISCOVER PROFESSIONAL TOOLS</span>
+
         <h1>Find the right Pro tools for your needs</h1>
+
         <p>
           Explore professional software, discover premium features and find
           free trials, discounts and special offers.
@@ -86,6 +91,7 @@ const totalSoftware = software.length;
             <circle cx="11" cy="11" r="7"></circle>
             <path d="m16 16 4 4"></path>
           </svg>
+
           <input
             type="search"
             id="software-search"
@@ -93,6 +99,7 @@ const totalSoftware = software.length;
             aria-label="Search software"
             autocomplete="off"
           />
+
           <kbd>Search</kbd>
         </div>
 
@@ -113,7 +120,11 @@ const totalSoftware = software.length;
         </div>
       </div>
 
-      <div class="category-bar" id="category-bar" aria-label="Software categories">
+      <div
+        class="category-bar"
+        id="category-bar"
+        aria-label="Software categories"
+      >
         <button
           type="button"
           class="category-button active"
@@ -139,7 +150,10 @@ const totalSoftware = software.length;
         <p id="results-count" aria-live="polite">
           Showing {Math.min(totalSoftware, PAGE_SIZE)} of {totalSoftware} tools
         </p>
-        <span class="results-label">Professional software directory</span>
+
+        <span class="results-label">
+          Professional software directory
+        </span>
       </div>
 
       {databaseError ? (
@@ -152,86 +166,23 @@ const totalSoftware = software.length;
         <div class="empty-state">
           <div class="empty-icon">⌕</div>
           <h3>No software published yet</h3>
-          <p>New professional tools will appear here when published from Deboo.</p>
+          <p>
+            New professional tools will appear here when published from Deboo.
+          </p>
         </div>
       ) : (
         <>
           <div class="software-grid" id="software-grid">
             {software.map((item, index) => (
-              <article
-                class="software-card"
+              <div
+                class="software-card-wrapper"
                 data-name={item.name.toLowerCase()}
                 data-description={(item.short_description ?? '').toLowerCase()}
                 data-category={String(item.category_id ?? '')}
                 hidden={index >= PAGE_SIZE}
               >
-                <div class="card-top">
-                  <div class:list={[
-                    'software-visual',
-                    {
-                      'has-cover': !!item.cover_image_url,
-                      'has-logo': !!item.logo_url
-                    }
-                  ]}>
-                    {item.cover_image_url && (
-                      <img
-                        src={item.cover_image_url}
-                        alt=""
-                        class="software-cover"
-                        loading="lazy"
-                      />
-                    )}
-
-                    {item.logo_url && (
-                      <img
-                        src={item.logo_url}
-                        alt={`${item.name} logo`}
-                        class="software-logo"
-                        loading="lazy"
-                      />
-                    )}
-
-                    {!item.cover_image_url && !item.logo_url && (
-                      <div class="software-placeholder">
-                        {item.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                  </div>
-
-                  {item.is_featured === 1 && (
-                    <span class="featured-label">Featured</span>
-                  )}
-                </div>
-
-                <div class="card-content">
-                  {item.category_name && (
-                    <span class="software-category">{item.category_name}</span>
-                  )}
-
-                  <h3>{item.name}</h3>
-
-                  <p class="software-description">
-                    {item.short_description || 'Discover this professional software and explore its premium features.'}
-                  </p>
-
-                  <div class="card-actions">
-                    <a
-                      class="get-pro-button"
-                      href={`/get-pro/${item.slug}-free`}
-                    >
-                      Get Pro
-                      <span aria-hidden="true">→</span>
-                    </a>
-
-                    <a
-                      class="free-similar-button"
-                      href={`/alternatives/${item.slug}`}
-                    >
-                      Free Similar
-                    </a>
-                  </div>
-                </div>
-              </article>
+                <SoftwareCard {...item} />
+              </div>
             ))}
           </div>
 
@@ -239,14 +190,19 @@ const totalSoftware = software.length;
             <div class="empty-icon">⌕</div>
             <h3>No matching software found</h3>
             <p>Try another search or select a different category.</p>
-            <button type="button" id="reset-filters">Clear filters</button>
+
+            <button type="button" id="reset-filters">
+              Clear filters
+            </button>
           </div>
 
           <nav class="pagination" id="pagination" aria-label="Software pages">
             <button type="button" id="previous-page" disabled>
               ← Previous
             </button>
+
             <div id="page-numbers"></div>
+
             <button type="button" id="next-page">
               Next →
             </button>
@@ -258,21 +214,37 @@ const totalSoftware = software.length;
 </Layout>
 
 <script>
-  const searchInput = document.querySelector<HTMLInputElement>('#software-search');
+  const searchInput =
+    document.querySelector<HTMLInputElement>('#software-search');
+
   const categoryButtons = Array.from(
     document.querySelectorAll<HTMLButtonElement>('.category-button')
   );
+
   const cards = Array.from(
-    document.querySelectorAll<HTMLElement>('.software-card')
+    document.querySelectorAll<HTMLElement>('.software-card-wrapper')
   );
 
-  const resultsCount = document.querySelector<HTMLElement>('#results-count');
-  const noResults = document.querySelector<HTMLElement>('#no-results');
-  const pagination = document.querySelector<HTMLElement>('#pagination');
-  const pageNumbers = document.querySelector<HTMLElement>('#page-numbers');
-  const previousButton = document.querySelector<HTMLButtonElement>('#previous-page');
-  const nextButton = document.querySelector<HTMLButtonElement>('#next-page');
-  const resetButton = document.querySelector<HTMLButtonElement>('#reset-filters');
+  const resultsCount =
+    document.querySelector<HTMLElement>('#results-count');
+
+  const noResults =
+    document.querySelector<HTMLElement>('#no-results');
+
+  const pagination =
+    document.querySelector<HTMLElement>('#pagination');
+
+  const pageNumbers =
+    document.querySelector<HTMLElement>('#page-numbers');
+
+  const previousButton =
+    document.querySelector<HTMLButtonElement>('#previous-page');
+
+  const nextButton =
+    document.querySelector<HTMLButtonElement>('#next-page');
+
+  const resetButton =
+    document.querySelector<HTMLButtonElement>('#reset-filters');
 
   const PAGE_SIZE = 12;
 
@@ -303,6 +275,7 @@ const totalSoftware = software.length;
   function renderCards() {
     const total = filteredCards.length;
     const totalPages = Math.ceil(total / PAGE_SIZE);
+
     const start = (currentPage - 1) * PAGE_SIZE;
     const end = start + PAGE_SIZE;
 
@@ -317,7 +290,9 @@ const totalSoftware = software.length;
     if (resultsCount) {
       const first = total === 0 ? 0 : start + 1;
       const last = Math.min(end, total);
-      resultsCount.textContent = `Showing ${first}-${last} of ${total} tools`;
+
+      resultsCount.textContent =
+        `Showing ${first}-${last} of ${total} tools`;
     }
 
     if (noResults) {
@@ -340,16 +315,26 @@ const totalSoftware = software.length;
       pageNumbers.replaceChildren();
 
       const maxVisible = 5;
+
       let firstPage = Math.max(1, currentPage - 2);
-      let lastPage = Math.min(totalPages, firstPage + maxVisible - 1);
+      let lastPage = Math.min(
+        totalPages,
+        firstPage + maxVisible - 1
+      );
 
       firstPage = Math.max(1, lastPage - maxVisible + 1);
 
       for (let page = firstPage; page <= lastPage; page++) {
         const button = document.createElement('button');
+
         button.type = 'button';
         button.textContent = String(page);
-        button.className = page === currentPage ? 'page-number active' : 'page-number';
+
+        button.className =
+          page === currentPage
+            ? 'page-number active'
+            : 'page-number';
+
         button.setAttribute('aria-label', `Page ${page}`);
 
         if (page === currentPage) {
@@ -374,6 +359,7 @@ const totalSoftware = software.length;
 
       categoryButtons.forEach((categoryButton) => {
         const active = categoryButton === button;
+
         categoryButton.classList.toggle('active', active);
         categoryButton.setAttribute('aria-pressed', String(active));
       });
@@ -407,6 +393,7 @@ const totalSoftware = software.length;
 
     categoryButtons.forEach((button) => {
       const active = button.dataset.category === 'all';
+
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
@@ -426,7 +413,12 @@ const totalSoftware = software.length;
 
   .getpro-hero {
     padding: 76px 24px 66px;
-    background: linear-gradient(135deg, #f5f9ff 0%, #edf4ff 55%, #f8fbff 100%);
+    background: linear-gradient(
+      135deg,
+      #f5f9ff 0%,
+      #edf4ff 55%,
+      #f8fbff 100%
+    );
     border-bottom: 1px solid #e8eef7;
   }
 
@@ -612,171 +604,12 @@ const totalSoftware = software.length;
     gap: 22px;
   }
 
-  .software-card {
+  .software-card-wrapper {
     min-width: 0;
-    overflow: hidden;
-    background: #fff;
-    border: 1px solid #e8edf3;
-    border-radius: 13px;
-    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
   }
 
-  .software-card:hover {
-    transform: translateY(-3px);
-    border-color: #d4e1f5;
-    box-shadow: 0 12px 28px rgba(25, 53, 91, .07);
-  }
-
-  .card-top {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-height: 112px;
-    padding: 17px 20px;
-    background: #f7f9fc;
-    border-bottom: 1px solid #edf1f5;
-  }
-
-  .software-visual {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 76px;
-    height: 76px;
-    overflow: hidden;
-    flex-shrink: 0;
-    background: #edf1f6;
-    border: 1px solid rgba(20, 40, 70, .06);
-    border-radius: 12px;
-  }
-
-  .software-cover {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .software-logo {
-    position: relative;
-    z-index: 1;
-    width: 58px;
-    height: 58px;
-    padding: 4px;
-    object-fit: contain;
-    background: #fff;
-    border: 1px solid #e8edf3;
-    border-radius: 12px;
-  }
-
-  .software-visual.has-cover.has-logo .software-logo {
-    width: 45px;
-    height: 45px;
-    padding: 5px;
-    border-color: rgba(255, 255, 255, .8);
-    box-shadow: 0 3px 12px rgba(0, 0, 0, .18);
-  }
-
-  .software-visual.has-cover:not(.has-logo) .software-cover {
-    object-fit: cover;
-  }
-
-  .software-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    color: #2865d6;
-    background: #e9f0ff;
-    font-size: 30px;
-    font-weight: 800;
-  }
-
-  .featured-label {
-    position: absolute;
-    top: 17px;
-    right: 17px;
-    padding: 5px 9px;
-    color: #245fc5;
-    background: #eaf1ff;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: 750;
-  }
-
-  .card-content {
-    padding: 18px 19px 19px;
-  }
-
-  .software-category {
-    display: inline-block;
-    margin-bottom: 8px;
-    color: #2865d6;
-    font-size: 11px;
-    font-weight: 750;
-  }
-
-  .card-content h3 {
-    margin: 0;
-    color: #1c2b40;
-    font-size: 18px;
-    line-height: 1.4;
-  }
-
-  .software-description {
-    min-height: 43px;
-    margin: 9px 0 19px;
-    color: #758297;
-    font-size: 13px;
-    line-height: 1.65;
-  }
-
-  .card-actions {
-    display: flex;
-    gap: 9px;
-  }
-
-  .get-pro-button,
-  .free-similar-button {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    gap: 7px;
-    min-height: 42px;
-    padding: 0 13px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 750;
-    text-align: center;
-    text-decoration: none;
-    transition: .2s ease;
-  }
-
-  .get-pro-button {
-    flex: 1;
-    color: #fff;
-    background: #2865d6;
-    border: 1px solid #2865d6;
-  }
-
-  .get-pro-button:hover {
-    background: #1f54b8;
-    border-color: #1f54b8;
-  }
-
-  .free-similar-button {
-    flex: 1;
-    color: #2860bd;
-    background: #fff;
-    border: 1px solid #d6e2f4;
-  }
-
-  .free-similar-button:hover {
-    background: #f0f5ff;
-    border-color: #b7ccef;
+  .software-card-wrapper[hidden] {
+    display: none !important;
   }
 
   .pagination {
@@ -914,10 +747,6 @@ const totalSoftware = software.length;
     .software-grid {
       grid-template-columns: 1fr;
       gap: 15px;
-    }
-
-    .card-top {
-      min-height: 100px;
     }
 
     .results-label {
