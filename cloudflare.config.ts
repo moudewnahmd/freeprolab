@@ -5,8 +5,8 @@ export default defineConfig({
   worker: {
     name: "freeprolab",
     compatibilityDate: "2026-12-13",
-    workersDev: false,
-    previewUrls: false,
+    workersDev: true,
+previewUrls: false,
     env: {
       DB: bindings.d1({
         name: "freeprolab-db",
