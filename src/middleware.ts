@@ -1,16 +1,21 @@
 
 import { defineMiddleware } from 'astro:middleware';
+import { env } from 'cloudflare:workers';
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { pathname } = context.url;
+  const pathname = new URL(context.request.url).pathname;
 
   const isAdminPage =
     pathname === '/deboo' || pathname.startsWith('/deboo/');
 
   const isAdminApi =
-    pathname.startsWith('/api/deboo/');
+    pathname === '/api/deboo' || pathname.startsWith('/api/deboo/');
 
-  // Les pages et API de connexion restent accessibles.
+  if (!isAdminPage && !isAdminApi) {
+    return next();
+  }
+
+  // Les routes de connexion restent accessibles sans session.
   if (
     pathname === '/deboo/login' ||
     pathname === '/api/deboo/login'
@@ -18,35 +23,32 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return next();
   }
 
-  // Les autres pages publiques ne sont pas concernées.
-  if (!isAdminPage && !isAdminApi) {
-    return next();
-  }
-
-  const cookie = context.request.headers.get('cookie') || '';
-  const match = cookie.match(/(?:^|;\s*)admin_session=([a-f0-9]{64})(?:;|$)/);
-  const token = match?.[1];
-
-  if (!token) {
+  const unauthorized = () => {
     if (isAdminApi) {
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         {
           status: 401,
-          headers: { 'Content-Type': 'application/json' }
+          headers: {
+            'Content-Type': 'application/json'
+          }
         }
       );
     }
 
     return context.redirect('/deboo/login');
-  }
+  };
 
   try {
-    const runtime = (context.locals as any).runtime;
-    const db = runtime?.env?.DB;
+    const token = context.cookies.get('admin_session')?.value;
 
-    if (!db) {
-      throw new Error('Database unavailable');
+    if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+      return unauthorized();
+    }
+
+    if (!env.DB) {
+      console.error('D1 database binding is missing');
+      return unauthorized();
     }
 
     const hashBuffer = await crypto.subtle.digest(
@@ -58,33 +60,24 @@ export const onRequest = defineMiddleware(async (context, next) => {
       .map(byte => byte.toString(16).padStart(2, '0'))
       .join('');
 
-    const session = await db.prepare(`
+    const session = await env.DB.prepare(`
       SELECT id
       FROM sessions
       WHERE token_hash = ?
       AND expires_at > datetime('now')
       LIMIT 1
-    `).bind(tokenHash).first();
+    `)
+      .bind(tokenHash)
+      .first();
 
     if (!session) {
-      throw new Error('Invalid session');
+      return unauthorized();
     }
 
     return next();
 
   } catch (error) {
-    console.error('Admin session verification failed:', error);
-
-    if (isAdminApi) {
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        {
-          status: 401,
-          headers: { 'Content-Type': 'application/json' }
-        }
-      );
-    }
-
-    return context.redirect('/deboo/login');
+    console.error('Admin middleware error:', error);
+    return unauthorized();
   }
 });
