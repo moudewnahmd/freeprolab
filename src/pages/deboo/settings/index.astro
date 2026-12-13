@@ -1,0 +1,261 @@
+
+---
+import Layout from '../../../layouts/Layout.astro';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+const navigation = [
+  { label: 'Dashboard', href: '/deboo', icon: '⌂' },
+  { label: 'Software', href: '/deboo/software', icon: '▦' },
+  { label: 'Compare', href: '/deboo/compare', icon: '⇄' },
+  { label: 'Categories', href: '/deboo/categories', icon: '◈' },
+  { label: 'Articles', href: '/deboo/articles', icon: '▤' },
+  { label: 'Settings', href: '/deboo/settings', icon: '⚙' },
+];
+
+let settings = {
+  site_name: 'FreeProLab',
+  site_url: 'https://freeprolab.moudewnahmd.workers.dev',
+  site_description: 'Discover the best free alternatives to premium software.',
+  seo_title: 'FreeProLab - Discover Free Software Alternatives',
+  seo_description: 'Find free alternatives to premium software, compare tools and discover the best free websites.',
+  contact_email: '',
+  facebook_url: '',
+  instagram_url: '',
+  linkedin_url: '',
+  adsense_id: '',
+};
+
+if (env.DB) {
+  try {
+    const result = await env.DB.prepare(
+      "SELECT name, value FROM settings"
+    ).all();
+
+    for (const row of result.results ?? []) {
+      const key = String(row.name);
+      if (key in settings) {
+        settings[key as keyof typeof settings] = String(row.value ?? '');
+      }
+    }
+  } catch {
+    // Settings table will be created in the next step.
+  }
+}
+---
+
+<Layout title="Settings | FreeProLab Admin">
+  <div class="min-h-screen bg-slate-50 text-slate-800">
+    <div class="flex min-h-screen">
+
+      <aside class="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:flex lg:flex-col">
+        <div class="border-b border-slate-200 px-6 py-6">
+          <a href="/deboo" class="text-2xl font-bold tracking-tight text-slate-900">
+            FreePro<span class="text-blue-600">Lab</span>
+          </a>
+          <p class="mt-1 text-xs text-slate-400">Administration panel</p>
+        </div>
+
+        <div class="px-5 pt-7">
+          <p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+            Workspace
+          </p>
+
+          <nav class="space-y-1">
+            {navigation.map((item) => (
+              <a
+                href={item.href}
+                class:list={[
+                  'flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition',
+                  item.href === '/deboo/settings'
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900',
+                ]}
+              >
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-base">
+                  {item.icon}
+                </span>
+                {item.label}
+                {item.href === '/deboo/settings' && (
+                  <span class="ml-auto h-2 w-2 rounded-full bg-blue-500"></span>
+                )}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        <div class="mt-auto border-t border-slate-100 p-5">
+          <a href="/" target="_blank" class="flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600">
+            ↗ View Website
+          </a>
+          <a href="/deboo" class="mt-4 flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600">
+            ← Back to Dashboard
+          </a>
+        </div>
+      </aside>
+
+      <main class="min-w-0 flex-1">
+        <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-5 lg:px-10">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-400">Workspace / Settings</p>
+            <h1 class="mt-1 text-2xl font-bold text-slate-900">Settings</h1>
+          </div>
+          <a href="/" target="_blank" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+            View Website ↗
+          </a>
+        </header>
+
+        <div class="mx-auto max-w-5xl space-y-7 px-5 py-8 lg:px-10">
+
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Website Configuration</h2>
+            <p class="mt-1 text-sm text-slate-500">
+              Manage your website identity, SEO, social links and advertising information.
+            </p>
+          </div>
+
+          <form id="settingsForm" class="space-y-6">
+
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div class="mb-6 flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-lg text-blue-600">◎</span>
+                <div>
+                  <h3 class="font-bold text-slate-900">General Settings</h3>
+                  <p class="text-xs text-slate-400">Basic information about your website</p>
+                </div>
+              </div>
+
+              <div class="grid gap-5 md:grid-cols-2">
+                <label class="block">
+                  <span class="mb-2 block text-sm font-semibold text-slate-700">Website Name</span>
+                  <input name="site_name" value={settings.site_name} required class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                </label>
+
+                <label class="block">
+                  <span class="mb-2 block text-sm font-semibold text-slate-700">Website URL</span>
+                  <input name="site_url" type="url" value={settings.site_url} class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                </label>
+
+                <label class="block md:col-span-2">
+                  <span class="mb-2 block text-sm font-semibold text-slate-700">Website Description</span>
+                  <textarea name="site_description" rows="3" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">{settings.site_description}</textarea>
+                </label>
+
+                <label class="block md:col-span-2">
+                  <span class="mb-2 block text-sm font-semibold text-slate-700">Contact Email</span>
+                  <input name="contact_email" type="email" value={settings.contact_email} placeholder="contact@example.com" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                </label>
+              </div>
+            </section>
+
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div class="mb-6 flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-lg text-indigo-600">⌕</span>
+                <div>
+                  <h3 class="font-bold text-slate-900">SEO Settings</h3>
+                  <p class="text-xs text-slate-400">Default metadata for search engines</p>
+                </div>
+              </div>
+
+              <div class="space-y-5">
+                <label class="block">
+                  <span class="mb-2 block text-sm font-semibold text-slate-700">Default SEO Title</span>
+                  <input name="seo_title" value={settings.seo_title} maxlength="70" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                  <span class="mt-1 block text-xs text-slate-400">Recommended: around 50–60 characters.</span>
+                </label>
+
+                <label class="block">
+                  <span class="mb-2 block text-sm font-semibold text-slate-700">Default Meta Description</span>
+                  <textarea name="seo_description" rows="3" maxlength="170" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">{settings.seo_description}</textarea>
+                  <span class="mt-1 block text-xs text-slate-400">Write a clear and useful description for search results.</span>
+                </label>
+              </div>
+            </section>
+
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div class="mb-6 flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-lg text-sky-600">↗</span>
+                <div>
+                  <h3 class="font-bold text-slate-900">Social Media</h3>
+                  <p class="text-xs text-slate-400">Your official social media profiles</p>
+                </div>
+              </div>
+
+              <div class="grid gap-5 md:grid-cols-2">
+                {[
+                  { name: 'facebook_url', label: 'Facebook URL', value: settings.facebook_url },
+                  { name: 'instagram_url', label: 'Instagram URL', value: settings.instagram_url },
+                  { name: 'linkedin_url', label: 'LinkedIn URL', value: settings.linkedin_url },
+                ].map((item) => (
+                  <label class="block">
+                    <span class="mb-2 block text-sm font-semibold text-slate-700">{item.label}</span>
+                    <input name={item.name} type="url" value={item.value} placeholder="https://" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                  </label>
+                ))}
+              </div>
+            </section>
+
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div class="mb-6 flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-lg text-emerald-600">▣</span>
+                <div>
+                  <h3 class="font-bold text-slate-900">Google AdSense</h3>
+                  <p class="text-xs text-slate-400">Advertising account configuration</p>
+                </div>
+              </div>
+
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold text-slate-700">Publisher ID</span>
+                <input name="adsense_id" value={settings.adsense_id} placeholder="ca-pub-XXXXXXXXXXXXXXXX" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                <span class="mt-2 block text-xs text-slate-400">Enter your AdSense publisher ID when your account is ready. This field does not activate ads by itself.</span>
+              </label>
+            </section>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
+              <p id="saveMessage" class="text-sm text-slate-500">Changes are not saved yet.</p>
+              <button type="submit" class="rounded-xl bg-blue-600 px-7 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700">
+                Save Settings
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#settingsForm');
+  const message = document.querySelector<HTMLElement>('#saveMessage');
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    if (!form) return;
+
+    const data = Object.fromEntries(new FormData(form).entries());
+    localStorage.setItem('freeprolab_settings', JSON.stringify(data));
+
+    if (message) {
+      message.textContent = 'Settings saved in this browser.';
+      message.className = 'text-sm font-semibold text-emerald-600';
+    }
+  });
+
+  const saved = localStorage.getItem('freeprolab_settings');
+
+  if (saved && form) {
+    try {
+      const data = JSON.parse(saved);
+
+      for (const [key, value] of Object.entries(data)) {
+        const field = form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement | null;
+        if (field) field.value = String(value ?? '');
+      }
+    } catch {
+      localStorage.removeItem('freeprolab_settings');
+    }
+  }
+</script>
