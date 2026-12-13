@@ -12,6 +12,10 @@ export default defineConfig({
         name: "freeprolab-db",
         id: "a2810842-92df-4380-9e77-8abb174e5c1f",
       }),
+      SESSION: bindings.kv({
+        id: "c563e02a5d4d4af38c6dc198e21e8b63",
+      }),
     },
   },
 });
+
