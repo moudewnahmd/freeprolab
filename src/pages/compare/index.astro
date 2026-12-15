@@ -818,7 +818,8 @@ function createDropdownSearch(
 ) {
 
 
-  const options = Array.from(select.options)
+  const options = () =>
+  Array.from(select.options)
     .filter(option => option.value);
 
 
