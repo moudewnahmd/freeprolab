@@ -838,15 +838,30 @@ function createDropdownSearch(
     }
 
 
-    const results = options.filter(option =>
+    const selectedOther = getSelectedData(otherSelect);
 
-      option.textContent
-        ?.toLowerCase()
-        .includes(
-          value.toLowerCase()
-        )
 
-    ).slice(0, 8);
+const results = options.filter(option => {
+
+  const software = option.value
+    ? JSON.parse(option.dataset.software || '{}')
+    : null;
+
+
+  const sameCategory =
+    !selectedOther ||
+    software.category_name === selectedOther.category_name;
+
+
+  const match =
+    option.textContent
+      ?.toLowerCase()
+      .includes(value.toLowerCase());
+
+
+  return sameCategory && match;
+
+}).slice(0, 8);
 
 
 
