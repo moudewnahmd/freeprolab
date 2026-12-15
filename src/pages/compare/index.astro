@@ -843,7 +843,7 @@ function createDropdownSearch(
   getSelectedData(otherSelect);
 
 
-const results = options.filter(option => {
+const results = options().filter(option => {
 
   const category =
     option.dataset.category || '';
