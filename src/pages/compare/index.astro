@@ -810,38 +810,6 @@ function updateCategory(
 }
 
 
-function connectSearch(
-  input: HTMLInputElement,
-  select: HTMLSelectElement
-) {
-
-  input.addEventListener('input', () => {
-
-    const value = input.value.toLowerCase();
-
-    const options = Array.from(select.options);
-
-    const match = options.find((option) =>
-      option.textContent
-        ?.toLowerCase()
-        .includes(value)
-    );
-
-
-    if (match && value.length > 1) {
-
-      select.value = match.value;
-
-      select.dispatchEvent(
-        new Event('change')
-      );
-
-    }
-
-  });
-
-}
-
 
 
   function escapeHTML(value: string) {
