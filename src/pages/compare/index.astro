@@ -838,31 +838,32 @@ function createDropdownSearch(
     }
 
 
-    const selectedOther = getSelectedData(otherSelect);
+    const selectedOther =
+  getSelectedData(otherSelect);
 
 
 const results = options.filter(option => {
 
-  const software = option.value
-    ? JSON.parse(option.dataset.software || '{}')
-    : null;
+  const category =
+    option.dataset.category || '';
 
 
   const sameCategory =
     !selectedOther ||
-    software.category_name === selectedOther.category_name;
+    category === selectedOther.category;
 
 
   const match =
     option.textContent
       ?.toLowerCase()
-      .includes(value.toLowerCase());
+      .includes(
+        value.toLowerCase()
+      );
 
 
   return sameCategory && match;
 
 }).slice(0, 8);
-
 
 
     if (!results.length) {
