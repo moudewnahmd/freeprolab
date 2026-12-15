@@ -611,7 +611,79 @@ const errorMessage = document.querySelector('#compare-error') as HTMLParagraphEl
   }
 
   selectA.addEventListener('change', updateSelectors);
-  selectB.addEventListener('change', updateSelectors);
+selectB.addEventListener('change', updateSelectors);
+
+
+function updateCategory(
+  select: HTMLSelectElement,
+  element: HTMLElement
+) {
+
+  const software = getSelectedData(select);
+
+  element.textContent =
+    software?.category_name || 'Choose a software';
+
+}
+
+
+function connectSearch(
+  input: HTMLInputElement,
+  select: HTMLSelectElement
+) {
+
+  input.addEventListener('input', () => {
+
+    const value = input.value.toLowerCase();
+
+    const options = Array.from(select.options);
+
+    const match = options.find((option) =>
+      option.textContent
+        ?.toLowerCase()
+        .includes(value)
+    );
+
+
+    if (match && value.length > 1) {
+
+      select.value = match.value;
+
+      select.dispatchEvent(
+        new Event('change')
+      );
+
+    }
+
+  });
+
+}
+
+
+
+connectSearch(searchA, selectA);
+connectSearch(searchB, selectB);
+
+
+
+swapButton?.addEventListener('click', () => {
+
+  const valueA = selectA.value;
+
+  selectA.value = selectB.value;
+
+  selectB.value = valueA;
+
+
+  selectA.dispatchEvent(
+    new Event('change')
+  );
+
+  selectB.dispatchEvent(
+    new Event('change')
+  );
+
+});
 
   function escapeHTML(value: string) {
     return String(value).replace(/[&<>"']/g, (character) => {
