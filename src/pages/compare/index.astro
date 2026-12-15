@@ -160,65 +160,128 @@ function formatDate(date: string | null) {
 
       <div class="comparison-builder">
 
-        <div class="tool-picker">
-          <label for="software-a">First software</label>
+  <div class="tool-picker">
 
-          <div class="picker-control">
-            <div class="selected-logo" id="logo-a">
-              <span>1</span>
-            </div>
+    <label>First software</label>
 
-            <select id="software-a">
-              <option value="">Choose first software</option>
-              {softwareList.map((item) => (
-                <option
-                  value={item.id}
-                  data-name={item.name}
-                  data-logo={item.logo_url ?? ''}
-                  data-category={item.category_name ?? ''}
-                  data-category-id={item.category_id ?? ''}
-                >
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </div>
+    <div class="modern-picker">
 
-          <div class="selected-name" id="name-a">Select a software</div>
-        </div>
+      <div class="selected-logo" id="logo-a">
+        <span>1</span>
+      </div>
 
-        <div class="versus">
-          <span>VS</span>
-        </div>
+      <div class="picker-content">
 
-        <div class="tool-picker">
-          <label for="software-b">Second software</label>
+        <input
+          id="search-a"
+          type="text"
+          placeholder="Search software..."
+          autocomplete="off"
+        />
 
-          <div class="picker-control">
-            <div class="selected-logo" id="logo-b">
-              <span>2</span>
-            </div>
-
-            <select id="software-b">
-              <option value="">Choose second software</option>
-              {softwareList.map((item) => (
-                <option
-                  value={item.id}
-                  data-name={item.name}
-                  data-logo={item.logo_url ?? ''}
-                  data-category={item.category_name ?? ''}
-                  data-category-id={item.category_id ?? ''}
-                >
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div class="selected-name" id="name-b">Select a software</div>
+        <div class="picker-category" id="category-a">
+          Choose a software
         </div>
 
       </div>
+
+      <select id="software-a" hidden>
+
+        <option value="">
+          Choose first software
+        </option>
+
+        {softwareList.map((item) => (
+
+          <option
+            value={item.id}
+            data-name={item.name}
+            data-logo={item.logo_url ?? ''}
+            data-category={item.category_name ?? ''}
+            data-category-id={item.category_id ?? ''}
+          >
+            {item.name}
+          </option>
+
+        ))}
+
+      </select>
+
+    </div>
+
+    <div class="selected-name" id="name-a">
+      Select a software
+    </div>
+
+  </div>
+
+
+
+  <div class="versus">
+    <button type="button" id="swap-button">
+      ⇄
+    </button>
+  </div>
+
+
+
+  <div class="tool-picker">
+
+    <label>Second software</label>
+
+    <div class="modern-picker">
+
+      <div class="selected-logo" id="logo-b">
+        <span>2</span>
+      </div>
+
+      <div class="picker-content">
+
+        <input
+          id="search-b"
+          type="text"
+          placeholder="Search software..."
+          autocomplete="off"
+        />
+
+        <div class="picker-category" id="category-b">
+          Choose a software
+        </div>
+
+      </div>
+
+      <select id="software-b" hidden>
+
+        <option value="">
+          Choose second software
+        </option>
+
+        {softwareList.map((item) => (
+
+          <option
+            value={item.id}
+            data-name={item.name}
+            data-logo={item.logo_url ?? ''}
+            data-category={item.category_name ?? ''}
+            data-category-id={item.category_id ?? ''}
+          >
+            {item.name}
+          </option>
+
+        ))}
+
+      </select>
+
+    </div>
+
+    <div class="selected-name" id="name-b">
+      Select a software
+    </div>
+
+  </div>
+
+
+</div>
 
       <div class="compare-action">
         <button type="button" id="compare-button">
