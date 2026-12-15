@@ -810,7 +810,145 @@ function updateCategory(
 }
 
 
+function createDropdownSearch(
+  input: HTMLInputElement,
+  select: HTMLSelectElement,
+  container: HTMLElement
+) {
 
+
+  const options = Array.from(select.options)
+    .filter(option => option.value);
+
+
+
+  function showSuggestions(value: string) {
+
+
+    container.innerHTML = '';
+
+
+    if (!value.trim()) {
+
+      container.hidden = true;
+
+      return;
+
+    }
+
+
+    const results = options.filter(option =>
+
+      option.textContent
+        ?.toLowerCase()
+        .includes(
+          value.toLowerCase()
+        )
+
+    ).slice(0, 8);
+
+
+
+    if (!results.length) {
+
+      container.hidden = true;
+
+      return;
+
+    }
+
+
+
+    results.forEach(option => {
+
+
+      const item = document.createElement('div');
+
+
+      item.className = 'suggestion-item';
+
+
+      item.textContent =
+        option.textContent || '';
+
+
+
+      item.addEventListener('click', () => {
+
+
+        select.value = option.value;
+
+
+        input.value =
+          option.textContent || '';
+
+
+
+        select.dispatchEvent(
+          new Event('change')
+        );
+
+
+
+        container.innerHTML = '';
+
+        container.hidden = true;
+
+
+      });
+
+
+
+      container.appendChild(item);
+
+
+    });
+
+
+
+    container.hidden = false;
+
+
+  }
+
+
+
+  input.addEventListener(
+    'input',
+    () => {
+
+      showSuggestions(
+        input.value
+      );
+
+    }
+  );
+
+
+
+  document.addEventListener(
+    'click',
+    (event) => {
+
+      if (
+        !input.contains(
+          event.target as Node
+        )
+        &&
+        !container.contains(
+          event.target as Node
+        )
+      ){
+
+        container.hidden = true;
+
+      }
+
+    }
+  );
+
+
+}
 
   function escapeHTML(value: string) {
     return String(value).replace(/[&<>"']/g, (character) => {
