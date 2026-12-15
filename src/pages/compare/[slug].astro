@@ -1,26 +1,51 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
 
 const { slug } = Astro.params;
+
+if (!slug) {
+  return Astro.redirect('/compare');
+}
+
+const article = await env.DB.prepare(`
+  SELECT
+    title,
+    slug,
+    excerpt,
+    content,
+    cover_image_url,
+    seo_title,
+    meta_description,
+    published_at
+  FROM articles
+  WHERE
+    slug = ?
+    AND type = 'compare'
+    AND is_published = 1
+  LIMIT 1
+`)
+.bind(slug)
+.first();
+
+if (!article) {
+  return Astro.redirect('/404');
+}
+
+const pageTitle =
+  article.seo_title || article.title;
+
+const pageDescription =
+  article.meta_description ||
+  article.excerpt ||
+  '';
 ---
 
 <MainLayout
-  title={slug}
-  description=""
+  title={pageTitle}
+  description={pageDescription}
 >
-
-<section class="compare-article">
-
-  <div class="container">
-
-    <h1>{slug}</h1>
-
-    <p>
-      Comparison article coming soon.
-    </p>
-
-  </div>
-
-</section>
 
 </MainLayout>
