@@ -91,3 +91,113 @@ const pageDescription =
 </section>
 
 </MainLayout>
+<style>
+.compare-article {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+
+.container {
+  width: 100%;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.breadcrumb a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.compare-article h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.2;
+  margin-bottom: 24px;
+  color: #0f172a;
+}
+
+.article-cover {
+  width: 100%;
+  border-radius: 16px;
+  margin-bottom: 32px;
+  display: block;
+}
+
+.article-excerpt {
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: #475569;
+  margin-bottom: 32px;
+}
+
+.article-content {
+  color: #334155;
+  line-height: 1.9;
+  font-size: 1.05rem;
+}
+
+.article-content h2,
+.article-content h3 {
+  margin-top: 48px;
+  margin-bottom: 20px;
+  color: #0f172a;
+}
+
+.article-content p {
+  margin-bottom: 20px;
+}
+
+.article-content ul,
+.article-content ol {
+  margin: 20px 0;
+  padding-left: 24px;
+}
+
+.article-content li {
+  margin-bottom: 10px;
+}
+
+.article-content img {
+  max-width: 100%;
+  border-radius: 12px;
+  margin: 24px 0;
+}
+
+.article-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 32px 0;
+}
+
+.article-content th,
+.article-content td {
+  border: 1px solid #e2e8f0;
+  padding: 12px;
+  text-align: left;
+}
+
+.article-content th {
+  background: #f8fafc;
+}
+
+@media (max-width: 768px) {
+  .compare-article {
+    padding: 32px 20px 60px;
+  }
+
+  .compare-article h1 {
+    font-size: 2rem;
+  }
+}
+</style>
