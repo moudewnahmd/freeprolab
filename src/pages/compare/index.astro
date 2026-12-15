@@ -845,27 +845,6 @@ function connectSearch(
 connectSearch(searchA, selectA);
 connectSearch(searchB, selectB);
 
-
-
-swapButton?.addEventListener('click', () => {
-
-  const valueA = selectA.value;
-
-  selectA.value = selectB.value;
-
-  selectB.value = valueA;
-
-
-  selectA.dispatchEvent(
-    new Event('change')
-  );
-
-  selectB.dispatchEvent(
-    new Event('change')
-  );
-
-});
-
   function escapeHTML(value: string) {
     return String(value).replace(/[&<>"']/g, (character) => {
       const entities: Record<string, string> = {
