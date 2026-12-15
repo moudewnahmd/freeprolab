@@ -974,14 +974,16 @@ const results = options.filter(option => {
 createDropdownSearch(
   searchA,
   selectA,
-  document.querySelector('#suggestions-a') as HTMLElement
+  document.querySelector('#suggestions-a') as HTMLElement,
+  selectB
 );
 
 
 createDropdownSearch(
   searchB,
   selectB,
-  document.querySelector('#suggestions-b') as HTMLElement
+  document.querySelector('#suggestions-b') as HTMLElement,
+  selectA
 );
 
   function escapeHTML(value: string) {
