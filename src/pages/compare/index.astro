@@ -690,7 +690,7 @@ const errorMessage = document.querySelector('#compare-error') as HTMLParagraphEl
   ) {
     const software = getSelectedData(select);
 
-    nameElement.textContent = software?.name || placeholder;
+    nameElement.textContent = '';
     logoElement.innerHTML = '';
 
     if (software?.logo_url) {
