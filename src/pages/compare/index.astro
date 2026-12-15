@@ -914,16 +914,22 @@ function createDropdownSearch(
 
 
   input.addEventListener(
-    'input',
-    () => {
+  'input',
+  () => {
 
-      showSuggestions(
-        input.value
-      );
+    select.value = '';
 
-    }
-  );
+    select.dispatchEvent(
+      new Event('change')
+    );
 
+
+    showSuggestions(
+      input.value
+    );
+
+  }
+);
 
 
   document.addEventListener(
