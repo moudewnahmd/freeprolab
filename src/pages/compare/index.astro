@@ -949,6 +949,18 @@ function createDropdownSearch(
 
 
 }
+createDropdownSearch(
+  searchA,
+  selectA,
+  document.querySelector('#suggestions-a') as HTMLElement
+);
+
+
+createDropdownSearch(
+  searchB,
+  selectB,
+  document.querySelector('#suggestions-b') as HTMLElement
+);
 
   function escapeHTML(value: string) {
     return String(value).replace(/[&<>"']/g, (character) => {
