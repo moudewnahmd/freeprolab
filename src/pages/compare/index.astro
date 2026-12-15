@@ -605,6 +605,15 @@ const errorMessage = document.querySelector('#compare-error') as HTMLParagraphEl
       document.querySelector('#name-b') as HTMLElement,
       'Select a software'
     );
+updateCategory(
+  selectA,
+  categoryA
+);
+
+updateCategory(
+  selectB,
+  categoryB
+);
 
     errorMessage.textContent = '';
     report.hidden = true;
