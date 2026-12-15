@@ -1,37 +1,26 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import {
-  getComparisonBySlug,
-  getLatestComparisons,
-} from '../../lib/comparisons';
 
 const { slug } = Astro.params;
-
-if (!slug) {
-  return Astro.redirect('/compare');
-}
-
-const comparison = await getComparisonBySlug(slug);
-
-if (!comparison || !comparison.published) {
-  return Astro.redirect('/404');
-}
-
-const relatedComparisons = (
-  await getLatestComparisons(6)
-).filter(item => item.id !== comparison.id);
-
-const pageTitle =
-  comparison.seo_title ||
-  comparison.title;
-
-const pageDescription =
-  comparison.meta_description ||
-  comparison.excerpt ||
-  '';
-
-const canonicalUrl = new URL(
-  Astro.url.pathname,
-  Astro.site
-).toString();
 ---
+
+<MainLayout
+  title={slug}
+  description=""
+>
+
+<section class="compare-article">
+
+  <div class="container">
+
+    <h1>{slug}</h1>
+
+    <p>
+      Comparison article coming soon.
+    </p>
+
+  </div>
+
+</section>
+
+</MainLayout>
