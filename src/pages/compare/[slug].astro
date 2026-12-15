@@ -48,4 +48,46 @@ const pageDescription =
   description={pageDescription}
 >
 
+<section class="compare-article">
+
+  <div class="container">
+
+    <nav class="breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/compare">Compare</a>
+      <span>/</span>
+      <span>{article.title}</span>
+    </nav>
+
+    <h1>{article.title}</h1>
+
+    {
+      article.cover_image_url && (
+        <img
+          src={article.cover_image_url}
+          alt={article.title}
+          class="article-cover"
+          loading="eager"
+        />
+      )
+    }
+
+    {
+      article.excerpt && (
+        <p class="article-excerpt">
+          {article.excerpt}
+        </p>
+      )
+    }
+
+    <article
+      class="article-content"
+      set:html={article.content}
+    />
+
+  </div>
+
+</section>
+
 </MainLayout>
