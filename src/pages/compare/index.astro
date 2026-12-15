@@ -849,7 +849,13 @@ const results = options().filter(option => {
     option.dataset.category || '';
 
 
-  const sameCategory = true;
+  const sameCategory =
+  !selectedOther ||
+  category === selectedOther.category_name;
+
+
+const notSameTool =
+  option.value !== otherSelect.value;
 
 
   const match =
