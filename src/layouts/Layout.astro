@@ -150,7 +150,7 @@ const currentPath = Astro.url.pathname;
 		<script>
 			const themeButton = document.getElementById('theme-toggle');
 			const themeIcon = document.getElementById('theme-icon');
-			const languageSelector = document.getElementById('language-selector');
+			
 
 			function applyTheme(theme) {
 				document.documentElement.dataset.theme = theme;
@@ -173,18 +173,7 @@ const currentPath = Astro.url.pathname;
 				applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
 			});
 
-			const savedLanguage = localStorage.getItem('freeprolab-language');
-
-			if (languageSelector) {
-				if (savedLanguage) {
-					languageSelector.value = savedLanguage;
-				}
-
-				languageSelector.addEventListener('change', () => {
-					localStorage.setItem('freeprolab-language', languageSelector.value);
-					document.documentElement.lang = languageSelector.value;
-				});
-			}
+			
 		</script>
 	</body>
 </html>
