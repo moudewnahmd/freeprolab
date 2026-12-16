@@ -482,20 +482,34 @@ const totalSoftware = software.length;
     line-height: 1.8;
   }
 
-  .search-box {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    max-width: 650px;
-    height: 60px;
-    margin: 32px auto 0;
-    padding: 0 16px;
-    background: #fff;
-    border: 1px solid #dce5f1;
-    border-radius: 12px;
-    box-shadow: 0 8px 25px rgba(34, 75, 130, .07);
-  }
+  .search-container {
+  position: relative;
+  max-width: 650px;
+  margin: 32px auto 0;
+}
 
+
+.search-box {
+
+  display:flex;
+
+  align-items:center;
+
+  gap:12px;
+
+  height:60px;
+
+  padding:0 12px 0 16px;
+
+  background:#fff;
+
+  border:1px solid #dce5f1;
+
+  border-radius:12px;
+
+  box-shadow:0 8px 25px rgba(34,75,130,.07);
+
+}
   .search-box svg {
     width: 21px;
     height: 21px;
