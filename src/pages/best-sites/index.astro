@@ -1,0 +1,534 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+type Article = {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  cover_image_url: string | null;
+  software_name: string | null;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+const PAGE_SIZE = 12;
+
+let articles: Article[] = [];
+let databaseError = false;
+
+try {
+  const result = await env.DB.prepare(`
+    SELECT
+      a.id,
+      a.title,
+      a.slug,
+      a.excerpt,
+      a.cover_image_url,
+      s.name AS software_name,
+      a.published_at,
+      a.created_at,
+      a.updated_at
+    FROM articles a
+    LEFT JOIN software s ON s.id = a.software_id
+    WHERE a.type = 'best-sites'
+      AND a.is_published = 1
+    ORDER BY
+      COALESCE(a.published_at, a.updated_at, a.created_at) DESC,
+      a.id DESC
+  `).all<Article>();
+
+  articles = result.results ?? [];
+
+} catch (error) {
+
+  console.error('Best sites database error:', error);
+  databaseError = true;
+
+}
+
+const totalArticles = articles.length;
+
+
+function formatDate(value: string | null) {
+
+  if (!value) return '';
+
+  const date = new Date(
+    value.replace(' ', 'T') +
+    (value.includes('Z') ? '' : 'Z')
+  );
+
+  if (Number.isNaN(date.getTime())) return '';
+
+  return new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  }).format(date);
+
+}
+---
+
+<Layout
+  title="Best Websites and Online Tools – FreeProLab"
+  description="Discover the best websites, online tools and useful platforms. Explore detailed guides and find the best solutions for your needs."
+>
+
+<main class="alternatives-page">
+
+
+<header class="page-header">
+
+  <div class="header-inner">
+
+    <span class="eyebrow">
+      FREEPROLAB / BEST SITES
+    </span>
+
+
+    <h1>
+      Best Websites and Online Tools
+    </h1>
+
+
+    <p>
+      Discover the best websites, online platforms and useful tools.
+      Explore curated guides to find the right solutions for your needs.
+    </p>
+
+
+  </div>
+
+</header>
+
+
+
+<section
+  class="articles-section"
+  aria-labelledby="articles-heading"
+>
+
+
+<div class="section-heading">
+
+
+<div>
+
+<span class="section-label">
+OUR LATEST GUIDES
+</span>
+
+
+<h2 id="articles-heading">
+Explore Best Sites
+</h2>
+
+
+<p>
+Helpful guides to discover useful websites,
+online tools and platforms worth exploring.
+</p>
+
+
+</div>
+
+
+<span class="article-total">
+
+{totalArticles}
+{totalArticles === 1 ? 'article' : 'articles'}
+
+</span>
+
+
+</div>
+
+
+
+{
+databaseError ? (
+
+<div class="message-state">
+
+<h2>
+Articles are temporarily unavailable
+</h2>
+
+<p>
+Please try again later.
+</p>
+
+</div>
+
+
+) : totalArticles === 0 ? (
+
+
+<div class="message-state">
+
+<h2>
+New guides are coming soon
+</h2>
+
+<p>
+We are preparing useful guides to help you discover
+the best websites and online tools.
+</p>
+
+</div>
+
+
+) : (
+
+
+<>
+
+<div
+class="articles-list"
+id="articles-list"
+>
+
+
+{
+articles.map((article,index)=>(
+
+
+<article
+class="article-item"
+hidden={index >= PAGE_SIZE}
+>
+
+
+<a
+href={`/best-sites/${article.slug}`}
+class="article-image-link"
+tabindex={index >= PAGE_SIZE ? -1 : 0}
+aria-label={`Read ${article.title}`}
+>
+
+
+{
+article.cover_image_url ? (
+
+<img
+src={article.cover_image_url}
+alt={article.title}
+class="article-image"
+loading={index < 3 ? 'eager':'lazy'}
+decoding="async"
+/>
+
+
+) : (
+
+
+<div class="article-image-placeholder">
+
+<span>
+FreeProLab
+</span>
+
+</div>
+
+
+)
+}
+
+
+</a>
+
+
+
+
+<div class="article-details">
+
+
+<div class="article-meta">
+
+
+<time datetime={article.published_at || article.created_at}>
+
+{formatDate(article.published_at || article.created_at)}
+
+</time>
+
+
+{
+article.software_name && (
+
+<>
+
+<span class="meta-dot">
+·
+</span>
+
+<span>
+{article.software_name}
+</span>
+
+</>
+
+)
+}
+
+
+</div>
+
+
+
+<h2>
+
+<a href={`/best-sites/${article.slug}`}>
+
+{article.title}
+
+</a>
+
+</h2>
+
+
+
+<p class="article-excerpt">
+
+{
+article.excerpt ||
+`Discover useful websites and online tools to improve your workflow and explore better solutions.`
+}
+
+</p>
+
+
+
+<a
+href={`/best-sites/${article.slug}`}
+class="read-link"
+>
+
+Read article
+<span aria-hidden="true">
+→
+</span>
+
+</a>
+
+
+
+</div>
+
+
+
+</article>
+
+
+))
+}
+
+
+</div>
+<script>
+  const articles = Array.from(
+    document.querySelectorAll<HTMLElement>('.article-item')
+  );
+
+  const pagination = document.querySelector<HTMLElement>('#pagination');
+  const pageNumbers = document.querySelector<HTMLElement>('#page-numbers');
+
+  const previousButton =
+    document.querySelector<HTMLButtonElement>('#previous-page');
+
+  const nextButton =
+    document.querySelector<HTMLButtonElement>('#next-page');
+
+  const PAGE_SIZE = 12;
+  let currentPage = 1;
+
+  function renderPage() {
+    const totalPages = Math.ceil(articles.length / PAGE_SIZE);
+
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const end = start + PAGE_SIZE;
+
+    articles.forEach((article, index) => {
+
+      const visible =
+        index >= start &&
+        index < end;
+
+      article.hidden = !visible;
+
+
+      const imageLink =
+        article.querySelector<HTMLAnchorElement>(
+          '.article-image-link'
+        );
+
+
+      if (imageLink) {
+
+        imageLink.tabIndex =
+          visible ? 0 : -1;
+
+      }
+
+    });
+
+
+
+    if (pagination) {
+
+      pagination.hidden =
+        totalPages <= 1;
+
+    }
+
+
+
+    if (previousButton) {
+
+      previousButton.disabled =
+        currentPage === 1;
+
+    }
+
+
+
+    if (nextButton) {
+
+      nextButton.disabled =
+        currentPage === totalPages;
+
+    }
+
+
+
+    if (pageNumbers) {
+
+      pageNumbers.replaceChildren();
+
+
+      const maxVisible = 5;
+
+
+      let firstPage =
+        Math.max(
+          1,
+          currentPage - 2
+        );
+
+
+      let lastPage =
+        Math.min(
+          totalPages,
+          firstPage + maxVisible - 1
+        );
+
+
+      firstPage =
+        Math.max(
+          1,
+          lastPage - maxVisible + 1
+        );
+
+
+
+      for (
+        let page = firstPage;
+        page <= lastPage;
+        page++
+      ) {
+
+        const button =
+          document.createElement('button');
+
+
+        button.type = 'button';
+
+        button.textContent =
+          String(page);
+
+
+        button.className =
+          page === currentPage
+            ? 'page-number active'
+            : 'page-number';
+
+
+
+        button.addEventListener(
+          'click',
+          () => {
+
+            currentPage = page;
+
+            renderPage();
+
+
+            document
+              .querySelector('.articles-section')
+              ?.scrollIntoView({
+                behavior:'smooth',
+                block:'start'
+              });
+
+          }
+        );
+
+
+        pageNumbers.append(button);
+
+      }
+
+    }
+
+  }
+
+
+
+  previousButton?.addEventListener(
+    'click',
+    () => {
+
+      if (currentPage > 1) {
+
+        currentPage--;
+
+        renderPage();
+
+      }
+
+    }
+  );
+
+
+
+  nextButton?.addEventListener(
+    'click',
+    () => {
+
+      const totalPages =
+        Math.ceil(
+          articles.length / PAGE_SIZE
+        );
+
+
+      if (currentPage < totalPages) {
+
+        currentPage++;
+
+        renderPage();
+
+      }
+
+    }
+  );
+
+
+
+  renderPage();
+
+</script>
