@@ -396,15 +396,6 @@ searchButton?.addEventListener('click', () => {
       .toLowerCase() ?? '';
 
 
-  if (!value) {
-
-    filterCards();
-
-    return;
-
-  }
-
-
   filteredCards = cards.filter((card) => {
 
     const name =
@@ -414,10 +405,18 @@ searchButton?.addEventListener('click', () => {
       card.dataset.description ?? '';
 
 
-    return (
+    const matchesSearch =
+      !value ||
       name.includes(value) ||
-      description.includes(value)
-    );
+      description.includes(value);
+
+
+    const matchesCategory =
+      selectedCategory === 'all' ||
+      card.dataset.category === selectedCategory;
+
+
+    return matchesSearch && matchesCategory;
 
   });
 
@@ -428,10 +427,9 @@ searchButton?.addEventListener('click', () => {
 
 
   if (suggestionsBox) {
-
     suggestionsBox.hidden = true;
-
   }
+
 
 });
     renderCards();
