@@ -256,49 +256,7 @@ const totalSoftware = software.length;
 }
 
 
-searchButton?.addEventListener('click', () => {
 
-  const value =
-    searchInput?.value
-      .trim()
-      .toLowerCase() ?? '';
-
-
-  filteredCards = cards.filter((card) => {
-
-    const name =
-      card.dataset.name ?? '';
-
-    const description =
-      card.dataset.description ?? '';
-
-
-    const matchesSearch =
-      !value ||
-      name.includes(value) ||
-      description.includes(value);
-
-
-    const matchesCategory =
-      selectedCategory === 'all' ||
-      card.dataset.category === selectedCategory;
-
-
-    return matchesSearch && matchesCategory;
-
-  });
-
-
-  currentPage = 1;
-
-  renderCards();
-
-
-  if (suggestionsBox) {
-    suggestionsBox.hidden = true;
-  }
-
-});
 searchInput?.addEventListener('keydown', (event) => {
 
   if (event.key === 'Enter') {
