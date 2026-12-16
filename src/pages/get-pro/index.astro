@@ -294,22 +294,38 @@ const selectedSoftwareBox =
   let filteredCards = [...cards];
 
   function filterCards() {
-    const search = searchInput?.value.trim().toLowerCase() ?? '';
 
-    filteredCards = cards.filter((card) => {
-      const matchesCategory =
-        selectedCategory === 'all' ||
-        card.dataset.category === selectedCategory;
+  const search =
+    searchInput?.value.trim().toLowerCase() ?? '';
 
-      const searchableText =
-        `${card.dataset.name ?? ''} ${card.dataset.description ?? ''}`;
 
-      const matchesSearch = searchableText.includes(search);
+  filteredCards = cards.filter((card) => {
 
-      return matchesCategory && matchesSearch;
-    });
+    const matchesCategory =
+      selectedCategory === 'all' ||
+      card.dataset.category === selectedCategory;
 
-    currentPage = 1;
+
+    const searchableText =
+      `${card.dataset.name ?? ''} ${card.dataset.description ?? ''}`;
+
+
+    const matchesSearch =
+      searchableText.includes(search);
+
+
+    return matchesCategory && matchesSearch;
+
+  });
+
+
+  currentPage = 1;
+
+  renderCards();
+
+}
+
+
 function showSelectedSoftware(card) {
 
 
