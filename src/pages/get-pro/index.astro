@@ -165,7 +165,6 @@ const totalSoftware = software.length;
   data-slug={item.slug}
   data-description={(item.short_description ?? '').toLowerCase()}
   data-category={String(item.category_id ?? '')}
-  hidden={index >= PAGE_SIZE}
 >
                 <SoftwareCard {...item} />
               </div>
