@@ -33,7 +33,6 @@ type Article = {
 const defaults = {
   hero_title: 'Find the Best Tools for Your Needs',
   hero_description: 'Discover premium tools, free alternatives and the best websites.',
-  search_placeholder: 'Search software, tools and alternatives...',
   show_get_pro: true,
   show_alternatives: true,
   show_compare: true,
@@ -70,9 +69,12 @@ try {
         c.name AS category_name
      FROM software s
      LEFT JOIN categories c ON c.id = s.category_id
-     WHERE s.is_published = 1
-     ORDER BY s.is_featured DESC, s.name ASC
-     LIMIT 12`
+     WHERE
+        s.is_published = 1
+        AND s.is_featured = 1
+     ORDER BY
+        s.updated_at DESC
+     LIMIT 8`
   ).all<Software>();
 
   software = softwareResult.results ?? [];
@@ -92,7 +94,9 @@ try {
 }
 
 const getArticles = (type: string) =>
-  articles.filter((article) => article.type === type).slice(0, 4);
+  articles
+    .filter((article) => article.type === type)
+    .slice(0, 8);
 ---
 
 <Layout
@@ -110,25 +114,6 @@ const getArticles = (type: string) =>
         {config.hero_description}
       </p>
 
-      <div class="search-wrapper">
-        <div class="search-box">
-          <span class="search-icon" aria-hidden="true">⌕</span>
-
-          <input
-            id="site-search"
-            type="search"
-            placeholder={config.search_placeholder}
-            aria-label="Search software and articles"
-          />
-
-          <button id="search-button" type="button">Search</button>
-        </div>
-
-        <p class="search-hint">
-          Search software, tools, alternatives and useful guides.
-        </p>
-      </div>
-
       <div class="hero-actions">
         <a href="/get-pro" class="primary-button">Explore Get Pro</a>
 
@@ -137,22 +122,6 @@ const getArticles = (type: string) =>
         </a>
       </div>
     </div>
-  </section>
-
-  <!-- SEARCH RESULTS -->
-  <section id="search-results" class="content-section search-results hidden">
-    <div class="section-heading">
-      <div>
-        <span class="section-eyebrow">Search</span>
-        <h2>Search results</h2>
-      </div>
-    </div>
-
-    <div id="search-results-list" class="content-grid"></div>
-
-    <p id="no-results" class="no-results hidden">
-      No results found. Try another search.
-    </p>
   </section>
 
   <!-- GET PRO -->
@@ -169,7 +138,7 @@ const getArticles = (type: string) =>
       </div>
 
       <div class="content-grid software-grid">
-        {software.slice(0, 8).map((item) => (
+        {software.map((item) => (
           <SoftwareCard {...item} />
         ))}
       </div>
@@ -194,8 +163,7 @@ const getArticles = (type: string) =>
           {getArticles('alternatives').map((article) => (
             <a
               href={`/alternatives/${article.slug}`}
-              class="content-card search-item"
-              data-search={`${article.title} ${article.excerpt ?? ''}`}
+              class="content-card"
             >
               <h3>{article.title}</h3>
 
@@ -228,8 +196,7 @@ const getArticles = (type: string) =>
         {getArticles('compare').map((article) => (
           <a
             href={`/compare/${article.slug}`}
-            class="content-card search-item"
-            data-search={`${article.title} ${article.excerpt ?? ''}`}
+            class="content-card"
           >
             <h3>{article.title}</h3>
 
@@ -262,8 +229,7 @@ const getArticles = (type: string) =>
           {getArticles('best-sites').map((article) => (
             <a
               href={`/best-sites/${article.slug}`}
-              class="content-card search-item"
-              data-search={`${article.title} ${article.excerpt ?? ''}`}
+              class="content-card"
             >
               <h3>{article.title}</h3>
 
@@ -296,8 +262,7 @@ const getArticles = (type: string) =>
         {getArticles('guides').map((article) => (
           <a
             href={`/guides/${article.slug}`}
-            class="content-card search-item"
-            data-search={`${article.title} ${article.excerpt ?? ''}`}
+            class="content-card"
           >
             <h3>{article.title}</h3>
 
@@ -330,8 +295,7 @@ const getArticles = (type: string) =>
           {getArticles('news').map((article) => (
             <a
               href={`/news/${article.slug}`}
-              class="content-card news-card search-item"
-              data-search={`${article.title} ${article.excerpt ?? ''}`}
+              class="content-card news-card"
             >
               {article.cover_image_url && (
                 <img
@@ -357,66 +321,6 @@ const getArticles = (type: string) =>
       </div>
     </section>
   )}
-
-  <!-- SEARCH SCRIPT -->
-  <script>
-    const searchInput =
-      document.querySelector<HTMLInputElement>('#site-search');
-
-    const searchButton =
-      document.querySelector<HTMLButtonElement>('#search-button');
-
-    const resultsSection =
-      document.querySelector<HTMLElement>('#search-results');
-
-    const resultsList =
-      document.querySelector<HTMLElement>('#search-results-list');
-
-    const noResults =
-      document.querySelector<HTMLElement>('#no-results');
-
-    function runSearch() {
-      if (!searchInput || !resultsSection || !resultsList || !noResults) {
-        return;
-      }
-
-      const query = searchInput.value.trim().toLowerCase();
-
-      if (!query) {
-        resultsSection.classList.add('hidden');
-        return;
-      }
-
-      const matches = Array.from(
-        document.querySelectorAll<HTMLElement>('.search-item')
-      ).filter((item) =>
-        (item.dataset.search || '').toLowerCase().includes(query)
-      );
-
-      resultsList.innerHTML = '';
-
-      matches.forEach((item) => {
-        const card = item.cloneNode(true) as HTMLElement;
-        resultsList.appendChild(card);
-      });
-
-      noResults.classList.toggle('hidden', matches.length > 0);
-      resultsSection.classList.remove('hidden');
-
-      resultsSection.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-    }
-
-    searchButton?.addEventListener('click', runSearch);
-
-    searchInput?.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') {
-        runSearch();
-      }
-    });
-  </script>
 
   <style>
     .hero-section {
@@ -462,72 +366,6 @@ const getArticles = (type: string) =>
       line-height: 1.8;
     }
 
-    .search-wrapper {
-      max-width: 720px;
-      margin: 38px auto 0;
-    }
-
-    .search-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 8px 9px 8px 18px;
-      border: 1px solid #dbe1ea;
-      border-radius: 15px;
-      background: #ffffff;
-      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
-    }
-
-    .search-icon {
-      color: #94a3b8;
-      font-size: 25px;
-    }
-
-    .search-box input {
-      min-width: 0;
-      flex: 1;
-      padding: 13px 0;
-      border: 0;
-      outline: none;
-      background: transparent;
-      color: #172033;
-      font-size: 14px;
-    }
-
-    .search-box input::placeholder {
-      color: #94a3b8;
-    }
-
-    .search-box button,
-    .primary-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 0;
-      border-radius: 10px;
-      background: #2563eb;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s ease;
-    }
-
-    .search-box button {
-      padding: 13px 23px;
-    }
-
-    .search-box button:hover,
-    .primary-button:hover {
-      background: #1d4ed8;
-    }
-
-    .search-hint {
-      margin-top: 12px;
-      color: #94a3b8;
-      font-size: 12px;
-    }
-
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
@@ -538,10 +376,25 @@ const getArticles = (type: string) =>
 
     .primary-button,
     .secondary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       padding: 14px 21px;
       border-radius: 10px;
       font-size: 14px;
       font-weight: 700;
+      transition: background 0.2s ease;
+    }
+
+    .primary-button {
+      border: 0;
+      background: #2563eb;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .primary-button:hover {
+      background: #1d4ed8;
     }
 
     .secondary-button {
@@ -687,21 +540,6 @@ const getArticles = (type: string) =>
       padding: 20px;
     }
 
-    .search-results {
-      padding-top: 45px;
-      padding-bottom: 20px;
-    }
-
-    .no-results {
-      margin-top: 20px;
-      color: #64748b;
-      font-size: 14px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
     @media (max-width: 950px) {
       .content-grid,
       .software-grid {
@@ -720,15 +558,6 @@ const getArticles = (type: string) =>
 
       .hero-description {
         font-size: 15px;
-      }
-
-      .search-box {
-        gap: 8px;
-        padding-left: 12px;
-      }
-
-      .search-box button {
-        padding: 12px 14px;
       }
 
       .content-section {
