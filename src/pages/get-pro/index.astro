@@ -313,6 +313,82 @@ const selectedSoftwareBox =
     });
 
     currentPage = 1;
+function showSelectedSoftware(card) {
+
+
+  if (!selectedSoftwareBox)
+    return;
+
+
+
+  const name =
+    card.dataset.name ?? '';
+
+
+
+  const softwareUrl =
+    card.querySelector<HTMLAnchorElement>(
+      'a'
+    )?.href ?? '#';
+
+
+
+  const image =
+    card.querySelector<HTMLImageElement>(
+      'img'
+    )?.src;
+
+
+
+  selectedSoftwareBox.innerHTML = `
+
+    <div class="selected-software-card">
+
+
+      ${
+        image
+        ?
+        `<img src="${image}" alt="${name}">`
+        :
+        ''
+      }
+
+
+      <h3>
+        ${name}
+      </h3>
+
+
+      <div class="selected-actions">
+
+        <a
+          class="get-button"
+          href="${softwareUrl}"
+        >
+          Get Pro
+        </a>
+
+
+        <a
+          class="similar-button"
+          href="/alternatives/${name}"
+        >
+          Free Similar
+        </a>
+
+
+      </div>
+
+
+    </div>
+
+  `;
+
+
+  selectedSoftwareBox.hidden = false;
+
+
+}
     renderCards();
   }
 
