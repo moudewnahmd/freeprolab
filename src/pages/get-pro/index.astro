@@ -389,6 +389,52 @@ function showSelectedSoftware(card) {
 
 
 }
+searchButton?.addEventListener('click', () => {
+
+  const value =
+    searchInput?.value
+      .trim()
+      .toLowerCase() ?? '';
+
+
+  if (!value) {
+
+    filterCards();
+
+    return;
+
+  }
+
+
+  filteredCards = cards.filter((card) => {
+
+    const name =
+      card.dataset.name ?? '';
+
+    const description =
+      card.dataset.description ?? '';
+
+
+    return (
+      name.includes(value) ||
+      description.includes(value)
+    );
+
+  });
+
+
+  currentPage = 1;
+
+  renderCards();
+
+
+  if (suggestionsBox) {
+
+    suggestionsBox.hidden = true;
+
+  }
+
+});
     renderCards();
   }
 
