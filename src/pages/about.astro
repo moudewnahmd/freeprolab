@@ -191,3 +191,263 @@ import Layout from '../layouts/Layout.astro';
 	</div>
 
 </section>
+<section class="about-section">
+  <div class="about-container">
+
+    <h2>Why Trust FreeProLab?</h2>
+
+    <div class="about-grid">
+
+      <div class="about-card">
+        <h3>Independent Reviews</h3>
+        <p>
+          Our recommendations are based on independent research,
+          product testing and feature analysis. Editorial decisions
+          are made without influence from software vendors.
+        </p>
+      </div>
+
+      <div class="about-card">
+        <h3>Regular Updates</h3>
+        <p>
+          Software changes quickly. We regularly review our content
+          to keep information accurate, relevant and useful.
+        </p>
+      </div>
+
+      <div class="about-card">
+        <h3>Transparency</h3>
+        <p>
+          Some pages may contain affiliate links. If you purchase
+          through these links, we may receive a commission at no
+          additional cost to you. This helps support FreeProLab.
+        </p>
+      </div>
+
+      <div class="about-card">
+        <h3>User First</h3>
+        <p>
+          Every guide is created to help readers choose the right
+          software based on their needs, budget and workflow.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<section class="about-section alt">
+  <div class="about-container">
+
+    <h2>Contact Us</h2>
+
+    <p>
+      Have a suggestion, found outdated information, or want to
+      recommend a software tool?
+    </p>
+
+    <p>
+      We'd love to hear from you.
+    </p>
+
+    <p>
+      Visit our
+      <a href="/contact">Contact page</a>
+      and send us your message.
+    </p>
+
+  </div>
+</section>
+
+<section class="about-section">
+  <div class="about-container">
+
+    <p class="last-updated">
+      <strong>Last updated:</strong> December 2026
+    </p>
+
+  </div>
+</section>
+<style>
+
+.about-hero{
+	background:linear-gradient(180deg,#f8fafc 0%,#ffffff 100%);
+	border-bottom:1px solid var(--border);
+}
+
+.about-container{
+	width:min(1000px,92%);
+	margin:0 auto;
+}
+
+.about-hero .about-container{
+	padding:90px 0;
+	text-align:center;
+}
+
+.about-label{
+	display:inline-block;
+	padding:8px 18px;
+	border-radius:999px;
+	background:var(--blue-soft);
+	color:var(--blue);
+	font-size:12px;
+	font-weight:700;
+	letter-spacing:.08em;
+	text-transform:uppercase;
+}
+
+.about-hero h1{
+	max-width:850px;
+	margin:24px auto;
+	font-size:clamp(38px,5vw,58px);
+	line-height:1.15;
+	font-weight:800;
+	color:var(--text-main);
+}
+
+.about-intro{
+	max-width:760px;
+	margin:auto;
+	font-size:18px;
+	line-height:1.9;
+	color:var(--text-muted);
+}
+
+.about-section{
+	padding:80px 0;
+}
+
+.about-light{
+	background:var(--surface-soft);
+	border-top:1px solid var(--border);
+	border-bottom:1px solid var(--border);
+}
+
+.about-section h2{
+	margin:0 0 25px;
+	font-size:34px;
+	font-weight:800;
+	color:var(--text-main);
+}
+
+.about-section p{
+	margin:18px 0;
+	font-size:16px;
+	line-height:1.9;
+	color:var(--text-muted);
+}
+
+.section-intro{
+	margin-bottom:40px;
+	max-width:760px;
+}
+
+.about-grid{
+	display:grid;
+	grid-template-columns:repeat(2,minmax(0,1fr));
+	gap:24px;
+	margin-top:40px;
+}
+
+.about-card{
+	padding:28px;
+	background:var(--surface);
+	border:1px solid var(--border);
+	border-radius:18px;
+	transition:.25s;
+}
+
+.about-card:hover{
+	transform:translateY(-4px);
+	border-color:var(--blue);
+	box-shadow:0 12px 30px rgba(0,0,0,.06);
+}
+
+.about-card h3{
+	margin:0 0 14px;
+	font-size:21px;
+	font-weight:700;
+	color:var(--text-main);
+}
+
+.about-card p{
+	margin:0;
+	font-size:15px;
+	line-height:1.8;
+}
+
+.last-updated{
+	margin-top:15px;
+	padding-top:25px;
+	border-top:1px solid var(--border);
+	font-size:14px;
+	color:var(--text-muted);
+}
+
+.about-section a{
+	color:var(--blue);
+	font-weight:600;
+	text-decoration:none;
+}
+
+.about-section a:hover{
+	text-decoration:underline;
+}
+
+@media(max-width:900px){
+
+.about-grid{
+	grid-template-columns:1fr;
+}
+
+.about-section{
+	padding:65px 0;
+}
+
+.about-section h2{
+	font-size:30px;
+}
+
+.about-hero .about-container{
+	padding:70px 0;
+}
+
+.about-intro{
+	font-size:17px;
+}
+
+}
+
+@media(max-width:600px){
+
+.about-hero h1{
+	font-size:36px;
+}
+
+.about-section{
+	padding:50px 0;
+}
+
+.about-section h2{
+	font-size:26px;
+}
+
+.about-card{
+	padding:22px;
+}
+
+.about-card h3{
+	font-size:19px;
+}
+
+.about-section p{
+	font-size:15px;
+}
+
+}
+
+</style>
+
+</Layout>
