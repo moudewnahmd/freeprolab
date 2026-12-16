@@ -570,19 +570,28 @@ searchInput?.addEventListener('keydown', (event) => {
 });
 
   categoryButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      selectedCategory = button.dataset.category ?? 'all';
 
-      categoryButtons.forEach((categoryButton) => {
-        const active = categoryButton === button;
+  button.addEventListener('click', () => {
 
-        categoryButton.classList.toggle('active', active);
-        categoryButton.setAttribute('aria-pressed', String(active));
-      });
+    selectedCategory = button.dataset.category || 'all';
 
-      filterCards();
+    categoryButtons.forEach((btn) => {
+      btn.classList.remove('active');
+      btn.setAttribute('aria-pressed', 'false');
     });
+
+
+    button.classList.add('active');
+    button.setAttribute('aria-pressed', 'true');
+
+
+    currentPage = 1;
+
+    filterCards();
+
   });
+
+});
 
   previousButton?.addEventListener('click', () => {
     if (currentPage > 1) {
