@@ -1,10 +1,10 @@
+
 ---
 import Layout from '../layouts/Layout.astro';
 import SoftwareCard from '../components/SoftwareCard.astro';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
-
 
 type Software = {
   id: number;
@@ -20,23 +20,18 @@ type Software = {
   category_name: string | null;
 };
 
-
 type Article = {
-  id:number;
-  type:string;
-  title:string;
-  slug:string;
-  excerpt:string | null;
-  cover_image_url:string | null;
-  published_at:string | null;
+  id: number;
+  type: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  cover_image_url: string | null;
+  published_at: string | null;
 };
 
-
-
 const defaults = {
-
-  hero_title:
-    'Find the Best Tools for Your Needs',
+  hero_title: 'Find the Best Tools for Your Needs',
 
   hero_description:
     'Discover professional software, free alternatives and useful online tools.',
@@ -44,1430 +39,989 @@ const defaults = {
   search_placeholder:
     'Search software, tools and alternatives...',
 
-  show_get_pro:true,
-  show_alternatives:true,
-  show_compare:true,
-  show_best_sites:true,
-  show_guides:true,
-  show_news:true
-
+  show_get_pro: true,
+  show_alternatives: true,
+  show_compare: true,
+  show_best_sites: true,
+  show_guides: true,
+  show_news: true
 };
 
+let config = { ...defaults };
 
+let software: Software[] = [];
 
-let config = {...defaults};
-
-let software:Software[] = [];
-
-let articles:Article[] = [];
-
-
+let articles: Article[] = [];
 
 try {
 
+  const home = await env.DB.prepare(
+    `
+    SELECT config_json
+    FROM homepage_sections
+    WHERE section_key='home'
+    AND is_enabled=1
+    `
+  ).first<{ config_json: string }>();
 
-const home =
-await env.DB.prepare(
-`
-SELECT config_json
-FROM homepage_sections
-WHERE section_key='home'
-AND is_enabled=1
-`
-)
-.first<{config_json:string}>();
+  if (home?.config_json) {
+    config = {
+      ...defaults,
+      ...JSON.parse(home.config_json)
+    };
+  }
 
+  const softwareResult = await env.DB.prepare(
+    `
+    SELECT
+      s.id,
+      s.name,
+      s.slug,
+      s.logo_url,
+      s.cover_image_url,
+      s.short_description,
+      s.pricing,
+      s.rating,
+      s.is_featured,
+      s.category_id,
+      c.name AS category_name
 
+    FROM software s
 
-if(home?.config_json){
+    LEFT JOIN categories c
+      ON c.id=s.category_id
 
-config={
-...defaults,
-...JSON.parse(home.config_json)
-};
+    WHERE s.is_published=1
 
-}
+    ORDER BY
+      s.is_featured DESC,
+      s.name ASC
 
+    LIMIT 50
+    `
+  ).all<Software>();
 
+  software = softwareResult.results ?? [];
 
+  const articlesResult = await env.DB.prepare(
+    `
+    SELECT
+      id,
+      type,
+      title,
+      slug,
+      excerpt,
+      cover_image_url,
+      published_at
 
+    FROM articles
 
-const softwareResult =
-await env.DB.prepare(
+    WHERE is_published=1
 
-`
-SELECT
+    ORDER BY published_at DESC
 
-s.id,
-s.name,
-s.slug,
-s.logo_url,
-s.cover_image_url,
-s.short_description,
-s.pricing,
-s.rating,
-s.is_featured,
-s.category_id,
-c.name AS category_name
+    LIMIT 50
+    `
+  ).all<Article>();
 
-FROM software s
+  articles = articlesResult.results ?? [];
 
-LEFT JOIN categories c
-ON c.id=s.category_id
+} catch (error) {
 
-WHERE s.is_published=1
-
-ORDER BY 
-s.is_featured DESC,
-s.name ASC
-
-LIMIT 50
-
-`
-
-)
-.all<Software>();
-
-
-
-software =
-softwareResult.results ?? [];
-
-
-
-
-
-const articlesResult =
-await env.DB.prepare(
-
-`
-SELECT
-
-id,
-type,
-title,
-slug,
-excerpt,
-cover_image_url,
-published_at
-
-FROM articles
-
-WHERE is_published=1
-
-ORDER BY published_at DESC
-
-LIMIT 50
-
-`
-
-)
-.all();
-
-
-
-articles =
-(articlesResult.results ?? []) as Article[];
-
-
-
-
-}
-catch(error){
-
-console.error(
-'Homepage error',
-error
-);
+  console.error('Homepage error', error);
 
 }
 
-
-
-const getArticles=(type:string)=>
-
-articles
-.filter(article=>article.type===type)
-.slice(0,4);
-
+const getArticles = (type: string) =>
+  articles
+    .filter(article => article.type === type)
+    .slice(0, 4);
 
 ---
 
-
 <Layout
-
-title="FreeProLab - Best Software, Free Tools and Alternatives"
-
-description="Discover the best software, professional tools, free alternatives and useful guides with FreeProLab."
-
+  title="FreeProLab - Best Software, Free Tools, Alternatives & Reviews"
+  description="Discover the best software, free tools, AI apps, alternatives, comparisons and productivity guides. Find the right tools for work and creativity."
 >
-
-
 
 <section class="hero-section">
 
-<div class="hero-content">
-
-
-<span class="hero-label">
-Discover smarter tools
-</span>
-
-
-
-<h1>
-{config.hero_title}
-</h1>
-
-
-
-<p class="hero-description">
-
-{config.hero_description}
-
-</p>
-
-
-
-
-<div class="search-wrapper">
-
-
-<div class="search-box">
-
-
-<span class="search-icon">
-⌕
-</span>
-
-
-
-<input
-
-id="site-search"
-
-type="search"
-
-placeholder={config.search_placeholder}
-
-autocomplete="off"
-
-/>
-
-
-
-<button
-
-id="search-button"
-
-type="button"
-
->
-
-Search
-
-</button>
-
-
-
-</div>
-
-
-
-<div
-
-id="search-suggestions"
-
-class="search-suggestions hidden"
-
-></div>
-
-
-
-<p class="search-hint">
-
-Search software, alternatives, guides and articles.
-
-</p>
-
-
-
-</div>
-
-
-
-
-
-<div class="hero-actions">
-
-
-<a
-
-href="/get-pro"
-
-class="primary-button"
-
->
-Explore Get Pro
-</a>
-
-
-
-<a
-
-href="/alternatives"
-
-class="secondary-button"
-
->
-Find Free Alternatives
-</a>
-
-
-
-</div>
-
-
-
-</div>
+  <div class="hero-content">
+
+    <span class="hero-label">
+      Discover smarter tools
+    </span>
+
+    <h1>
+      {config.hero_title}
+    </h1>
+
+    <p class="hero-description">
+      {config.hero_description}
+    </p>
+
+    <div class="search-wrapper">
+
+      <div class="search-box">
+
+        <span class="search-icon" aria-hidden="true">
+          ⌕
+        </span>
+
+        <input
+          id="site-search"
+          type="search"
+          placeholder={config.search_placeholder}
+          aria-label="Search software and articles"
+          autocomplete="off"
+        />
+
+        <button
+          id="search-button"
+          type="button"
+        >
+          Search
+        </button>
+
+      </div>
+
+      <div
+        id="search-suggestions"
+        class="search-suggestions hidden"
+      ></div>
+
+      <p class="search-hint">
+        Find software, tools and alternatives.
+      </p>
+
+    </div>
+
+    <div class="hero-actions">
+
+      <a
+        href="/get-pro"
+        class="primary-button"
+      >
+        Explore Get Pro
+      </a>
+
+      <a
+        href="/alternatives"
+        class="secondary-button"
+      >
+        Find Free Alternatives
+      </a>
+
+    </div>
+
+  </div>
 
 </section>
 
 
-
-
-
+<!-- SEARCH RESULTS -->
 
 <section
-
-id="search-results"
-
-class="content-section search-results hidden"
-
+  id="search-results"
+  class="content-section search-results hidden"
 >
 
+  <div class="section-heading">
 
-<div class="section-heading">
+    <div>
 
-<div>
+      <span class="section-eyebrow">
+        Search
+      </span>
 
-<span class="section-eyebrow">
-Search
-</span>
+      <h2>
+        Search results
+      </h2>
 
+    </div>
 
-<h2>
-Search results
-</h2>
+  </div>
 
+  <div
+    id="search-results-list"
+    class="content-grid"
+  ></div>
 
-</div>
-
-</div>
-
-
-
-<div
-
-id="search-results-list"
-
-class="content-grid"
-
-></div>
-
-
-
-<p
-
-id="no-results"
-
-class="no-results hidden"
-
->
-No results found. Try another search.
-</p>
-
-
+  <p
+    id="no-results"
+    class="no-results hidden"
+  >
+    No results found. Try another search.
+  </p>
 
 </section>
 
 
-
-
-
-
+<!-- GET PRO -->
 
 {config.show_get_pro && (
 
-<section class="content-section">
+  <section class="content-section">
 
+    <div class="section-heading">
 
-<div class="section-heading">
+      <div>
 
-<div>
+        <span class="section-eyebrow">
+          Premium tools
+        </span>
 
+        <h2>
+          Get Pro
+        </h2>
 
-<span class="section-eyebrow">
-Premium tools
-</span>
+        <p>
+          Explore professional software and premium tools.
+        </p>
 
+      </div>
 
+      <a
+        href="/get-pro"
+        class="section-link"
+      >
+        Explore all tools →
+      </a>
 
-<h2>
-Get Pro
-</h2>
+    </div>
 
+    <div class="content-grid software-grid">
 
+      {software.slice(0, 8).map((item) => (
 
-<p>
-Explore professional software and premium tools.
-</p>
+        <div
+          class="search-item software-search-card"
+          data-search={`${item.name} ${item.short_description ?? ''} ${item.category_name ?? ''}`}
+        >
 
+          <SoftwareCard {...item}/>
 
+        </div>
 
-</div>
+      ))}
 
+    </div>
 
-
-<a
-
-href="/get-pro"
-
-class="section-link"
-
->
-Explore all tools →
-</a>
-
-
-
-</div>
-
-
-
-
-
-<div class="content-grid software-grid">
-
-
-{software.slice(0,8).map(item=>(
-
-<div
-
-class="search-item software-search-card"
-
-data-search={`${item.name} ${item.short_description ?? ''}`}
-
->
-
-
-
-<SoftwareCard {...item}/>
-
-
-
-</div>
-
-
-))}
-
-
-</div>
-
-
-
-</section>
+  </section>
 
 )}
+
+
 <!-- FREE ALTERNATIVES -->
 
 {config.show_alternatives && (
 
-<section class="alternate-section">
+  <section class="alternate-section">
 
-<div class="content-section">
+    <div class="content-section">
 
+      <div class="section-heading">
 
-<div class="section-heading">
+        <div>
 
-<div>
+          <span class="section-eyebrow">
+            Save money
+          </span>
 
-<span class="section-eyebrow">
-Save money
-</span>
+          <h2>
+            Free Alternatives
+          </h2>
 
+          <p>
+            Discover free alternatives to popular software.
+          </p>
 
-<h2>
-Free Alternatives
-</h2>
+        </div>
 
+        <a
+          href="/alternatives"
+          class="section-link"
+        >
+          View all →
+        </a>
 
-<p>
-Discover free alternatives to popular software.
-</p>
+      </div>
 
+      <div class="content-grid">
 
-</div>
+        {getArticles('alternatives').map(article => (
 
+          <a
+            href={`/alternatives/${article.slug}`}
+            class="content-card search-item"
+            data-search={`${article.title} ${article.excerpt ?? ''}`}
+          >
 
-<a href="/alternatives" class="section-link">
-View all →
-</a>
+            <h3>
+              {article.title}
+            </h3>
 
+            <p class="card-description">
+              {article.excerpt ||
+                'Discover this free alternative.'}
+            </p>
 
-</div>
+            <span class="card-link">
+              Read more →
+            </span>
 
+          </a>
 
+        ))}
 
+      </div>
 
+    </div>
 
-<div class="content-grid">
-
-
-{getArticles('alternatives').map(article => (
-
-<a
-
-href={`/alternatives/${article.slug}`}
-
-class="content-card search-item"
-
-data-search={`${article.title} ${article.excerpt ?? ''}`}
-
->
-
-
-<h3>
-{article.title}
-</h3>
-
-
-
-<p class="card-description">
-
-{article.excerpt || 
-'Discover this free alternative.'}
-
-</p>
-
-
-
-<span class="card-link">
-Read more →
-</span>
-
-
-
-</a>
-
-
-))}
-
-
-</div>
-
-
-</div>
-
-
-</section>
+  </section>
 
 )}
-
-
-
-
 
 
 <!-- COMPARE -->
 
-
 {config.show_compare && (
 
-<section class="content-section">
+  <section class="content-section">
 
+    <div class="section-heading">
 
-<div class="section-heading">
+      <div>
 
+        <span class="section-eyebrow">
+          Compare tools
+        </span>
 
-<div>
+        <h2>
+          Compare Software
+        </h2>
 
-<span class="section-eyebrow">
-Compare tools
-</span>
+        <p>
+          Compare features and choose the right solution.
+        </p>
 
+      </div>
 
-<h2>
-Compare Software
-</h2>
+      <a
+        href="/compare"
+        class="section-link"
+      >
+        View all →
+      </a>
 
+    </div>
 
-<p>
-Compare features and choose the right solution.
-</p>
+    <div class="content-grid">
 
+      {getArticles('compare').map(article => (
 
-</div>
+        <a
+          href={`/compare/${article.slug}`}
+          class="content-card search-item"
+          data-search={`${article.title} ${article.excerpt ?? ''}`}
+        >
 
+          <h3>
+            {article.title}
+          </h3>
 
+          <p class="card-description">
+            {article.excerpt ||
+              'Read this comparison.'}
+          </p>
 
-<a href="/compare" class="section-link">
-View all →
-</a>
+          <span class="card-link">
+            Compare →
+          </span>
 
+        </a>
 
-</div>
+      ))}
 
+    </div>
 
-
-
-<div class="content-grid">
-
-
-{getArticles('compare').map(article=>(
-
-
-<a
-
-href={`/compare/${article.slug}`}
-
-class="content-card search-item"
-
-data-search={`${article.title} ${article.excerpt ?? ''}`}
-
->
-
-
-<h3>
-{article.title}
-</h3>
-
-
-<p class="card-description">
-
-{article.excerpt ||
-'Read this comparison.'}
-
-</p>
-
-
-
-<span class="card-link">
-Compare →
-</span>
-
-
-</a>
-
-
-
-))}
-
-
-
-</div>
-
-
-
-</section>
-
+  </section>
 
 )}
-
-
-
-
 
 
 <!-- BEST SITES -->
 
-
 {config.show_best_sites && (
 
+  <section class="alternate-section">
 
-<section class="alternate-section">
+    <div class="content-section">
 
+      <div class="section-heading">
 
-<div class="content-section">
+        <div>
 
+          <span class="section-eyebrow">
+            Useful resources
+          </span>
 
+          <h2>
+            Best Sites
+          </h2>
 
-<div class="section-heading">
+          <p>
+            Explore useful websites and online services.
+          </p>
 
+        </div>
 
-<div>
+        <a
+          href="/best-sites"
+          class="section-link"
+        >
+          View all →
+        </a>
 
+      </div>
 
-<span class="section-eyebrow">
-Useful resources
-</span>
+      <div class="content-grid">
 
+        {getArticles('best-sites').map(article => (
 
+          <a
+            href={`/best-sites/${article.slug}`}
+            class="content-card search-item"
+            data-search={`${article.title} ${article.excerpt ?? ''}`}
+          >
 
-<h2>
-Best Sites
-</h2>
+            <h3>
+              {article.title}
+            </h3>
 
+            <p class="card-description">
+              {article.excerpt ||
+                'Explore this website.'}
+            </p>
 
-<p>
-Explore useful websites and online services.
-</p>
+            <span class="card-link">
+              Discover →
+            </span>
 
+          </a>
 
+        ))}
 
-</div>
+      </div>
 
+    </div>
 
-
-<a href="/best-sites" class="section-link">
-View all →
-</a>
-
-
-
-</div>
-
-
-
-
-
-<div class="content-grid">
-
-
-
-{getArticles('best-sites').map(article=>(
-
-
-
-<a
-
-href={`/best-sites/${article.slug}`}
-
-class="content-card search-item"
-
-data-search={`${article.title} ${article.excerpt ?? ''}`}
-
->
-
-
-
-<h3>
-{article.title}
-</h3>
-
-
-
-<p class="card-description">
-
-{article.excerpt ||
-'Explore this website.'}
-
-</p>
-
-
-
-
-<span class="card-link">
-
-Discover →
-
-</span>
-
-
-
-</a>
-
-
-
-))}
-
-
-
-</div>
-
-
-
-</div>
-
-
-
-</section>
-
+  </section>
 
 )}
-
-
-
-
 
 
 <!-- GUIDES -->
 
-
 {config.show_guides && (
 
+  <section class="content-section">
 
-<section class="content-section">
+    <div class="section-heading">
 
+      <div>
 
-<div class="section-heading">
+        <span class="section-eyebrow">
+          Learn
+        </span>
 
+        <h2>
+          Guides & Tutorials
+        </h2>
 
-<div>
+        <p>
+          Practical guides about software and online tools.
+        </p>
 
+      </div>
 
-<span class="section-eyebrow">
-Learn
-</span>
+      <a
+        href="/guides"
+        class="section-link"
+      >
+        View all →
+      </a>
 
+    </div>
 
+    <div class="content-grid">
 
-<h2>
-Guides & Tutorials
-</h2>
+      {getArticles('guides').map(article => (
 
+        <a
+          href={`/guides/${article.slug}`}
+          class="content-card search-item"
+          data-search={`${article.title} ${article.excerpt ?? ''}`}
+        >
 
+          <h3>
+            {article.title}
+          </h3>
 
-<p>
-Practical guides about software and online tools.
-</p>
+          <p class="card-description">
+            {article.excerpt ||
+              'Read this practical guide.'}
+          </p>
 
+          <span class="card-link">
+            Read guide →
+          </span>
 
+        </a>
 
-</div>
+      ))}
 
+    </div>
 
-
-<a href="/guides" class="section-link">
-View all →
-</a>
-
-
-
-</div>
-
-
-
-
-
-<div class="content-grid">
-
-
-
-{getArticles('guides').map(article=>(
-
-
-
-<a
-
-href={`/guides/${article.slug}`}
-
-class="content-card search-item"
-
-data-search={`${article.title} ${article.excerpt ?? ''}`}
-
->
-
-
-
-<h3>
-{article.title}
-</h3>
-
-
-
-
-<p class="card-description">
-
-{article.excerpt ||
-'Read this practical guide.'}
-
-</p>
-
-
-
-
-<span class="card-link">
-Read guide →
-</span>
-
-
-
-
-</a>
-
-
-
-))}
-
-
-
-</div>
-
-
-
-</section>
-
-
+  </section>
 
 )}
-
-
-
-
 
 
 <!-- NEWS -->
 
-
 {config.show_news && (
 
+  <section class="alternate-section">
 
-<section class="alternate-section">
+    <div class="content-section">
 
+      <div class="section-heading">
 
-<div class="content-section">
+        <div>
 
+          <span class="section-eyebrow">
+            Latest updates
+          </span>
 
+          <h2>
+            Software News
+          </h2>
 
-<div class="section-heading">
+          <p>
+            Latest software and technology news.
+          </p>
 
+        </div>
 
-<div>
+        <a
+          href="/news"
+          class="section-link"
+        >
+          View all →
+        </a>
 
+      </div>
 
-<span class="section-eyebrow">
-Latest updates
-</span>
+      <div class="content-grid news-grid">
 
+        {getArticles('news').map(article => (
 
-<h2>
-Software News
-</h2>
+          <a
+            href={`/news/${article.slug}`}
+            class="content-card news-card search-item"
+            data-search={`${article.title} ${article.excerpt ?? ''}`}
+          >
 
+            {article.cover_image_url && (
 
+              <img
+                src={article.cover_image_url}
+                alt={article.title}
+                loading="lazy"
+                class="news-image"
+              />
 
-<p>
-Latest software and technology news.
-</p>
+            )}
 
+            <div class="news-card-content">
 
+              <h3>
+                {article.title}
+              </h3>
 
-</div>
+              <p class="card-description">
+                {article.excerpt ||
+                  'Read latest news.'}
+              </p>
 
+              <span class="card-link">
+                Read news →
+              </span>
 
+            </div>
 
+          </a>
 
-<a href="/news" class="section-link">
-View all →
-</a>
+        ))}
 
+      </div>
 
+    </div>
 
-</div>
-
-
-
-
-
-<div class="content-grid news-grid">
-
-
-
-{getArticles('news').map(article=>(
-
-
-
-<a
-
-href={`/news/${article.slug}`}
-
-class="content-card news-card search-item"
-
-data-search={`${article.title} ${article.excerpt ?? ''}`}
-
->
-
-
-
-{article.cover_image_url && (
-
-<img
-
-src={article.cover_image_url}
-
-alt={article.title}
-
-loading="lazy"
-
-class="news-image"
-
-/>
+  </section>
 
 )}
 
 
-
-
-
-<div class="news-card-content">
-
-
-<h3>
-{article.title}
-</h3>
-
-
-
-<p class="card-description">
-
-{article.excerpt ||
-'Read latest news.'}
-
-</p>
-
-
-
-<span class="card-link">
-Read news →
-</span>
-
-
-
-</div>
-
-
-
-</a>
-
-
-
-))}
-
-
-
-</div>
-
-
-
-</div>
-
-
-</section>
-
-
-
-)}
 <script>
 
 const searchInput =
-document.querySelector<HTMLInputElement>(
-'#site-search'
-);
-
+  document.querySelector<HTMLInputElement>(
+    '#site-search'
+  );
 
 const searchButton =
-document.querySelector<HTMLButtonElement>(
-'#search-button'
-);
-
+  document.querySelector<HTMLButtonElement>(
+    '#search-button'
+  );
 
 const resultsSection =
-document.querySelector<HTMLElement>(
-'#search-results'
-);
-
+  document.querySelector<HTMLElement>(
+    '#search-results'
+  );
 
 const resultsList =
-document.querySelector<HTMLElement>(
-'#search-results-list'
-);
-
+  document.querySelector<HTMLElement>(
+    '#search-results-list'
+  );
 
 const noResults =
-document.querySelector<HTMLElement>(
-'#no-results'
-);
-
+  document.querySelector<HTMLElement>(
+    '#no-results'
+  );
 
 const suggestionsBox =
-document.querySelector<HTMLElement>(
-'#search-suggestions'
-);
-
+  document.querySelector<HTMLElement>(
+    '#search-suggestions'
+  );
 
 
 const searchableItems =
-Array.from(
-document.querySelectorAll<HTMLElement>(
-'.search-item'
-)
-);
+  Array.from(
+    document.querySelectorAll<HTMLElement>(
+      '.search-item'
+    )
+  );
 
 
+function cleanText(value: string) {
 
-
-function cleanText(value:string){
-
-return value
-.toLowerCase()
-.trim();
+  return value
+    .toLowerCase()
+    .trim();
 
 }
 
 
+function getSearchText(item: HTMLElement) {
 
-
-
-function getSearchText(item:HTMLElement){
-
-return cleanText(
-
-item.dataset.search || ''
-
-);
+  return cleanText(
+    item.dataset.search ||
+    item.textContent ||
+    ''
+  );
 
 }
 
 
+function getItemTitle(item: HTMLElement) {
 
-
-
-function showSuggestions(query:string){
-
-
-if(!suggestionsBox)
-return;
-
-
-
-suggestionsBox.innerHTML='';
-
-
-
-if(!query){
-
-suggestionsBox.classList.add('hidden');
-
-return;
+  return (
+    item.querySelector('h3')?.textContent?.trim()
+    ||
+    item.querySelector('.software-card')?.textContent?.trim()
+    ||
+    item.querySelector('.software-search-card')?.textContent?.trim()
+    ||
+    item.textContent?.trim()
+    ||
+    'Result'
+  );
 
 }
 
 
+function showSuggestions(query: string) {
+
+  if (!suggestionsBox) return;
+
+  suggestionsBox.innerHTML = '';
+
+  if (!query) {
+
+    suggestionsBox.classList.add('hidden');
+
+    return;
+
+  }
+
+  const matches =
+    searchableItems
+
+      .filter(item =>
+        getSearchText(item).includes(query)
+      )
+
+      .slice(0, 6);
 
 
-const matches =
-searchableItems
+  if (matches.length === 0) {
 
-.filter(item =>
-getSearchText(item)
-.includes(query)
-)
+    suggestionsBox.classList.add('hidden');
 
-.slice(0,6);
+    return;
+
+  }
 
 
+  matches.forEach(item => {
+
+    const title = getItemTitle(item);
+
+    const button =
+      document.createElement('button');
+
+    button.type = 'button';
+
+    button.className = 'suggestion-item';
+
+    button.textContent = title;
 
 
-if(matches.length===0){
+    button.addEventListener('click', () => {
 
-suggestionsBox.classList.add('hidden');
+      if (searchInput) {
 
-return;
+        searchInput.value = title;
 
-}
+      }
 
+      suggestionsBox.classList.add('hidden');
 
+      runSearch();
 
-
-
-matches.forEach(item=>{
-
-
-const title =
-item.querySelector('h3')?.textContent
-||
-item.querySelector('.software-card')?.textContent
-||
-'Result';
+    });
 
 
+    suggestionsBox.appendChild(button);
 
-const button =
-document.createElement('button');
-
-
-
-button.type='button';
-
-button.className='suggestion-item';
+  });
 
 
-
-button.textContent =
-title.trim();
-
-
-
-
-button.addEventListener(
-'click',
-()=>{
-
-
-if(searchInput){
-
-searchInput.value =
-title.trim();
-
-}
-
-
-
-suggestionsBox.classList.add('hidden');
-
-
-runSearch();
-
-
-}
-
-);
-
-
-
-suggestionsBox.appendChild(button);
-
-
-
-});
-
-
-
-
-suggestionsBox.classList.remove('hidden');
-
+  suggestionsBox.classList.remove('hidden');
 
 }
 
 
+function runSearch() {
+
+  if (
+    !searchInput ||
+    !resultsSection ||
+    !resultsList ||
+    !noResults
+  ) return;
 
 
+  const query =
+    cleanText(searchInput.value);
 
 
+  if (!query) {
 
-function runSearch(){
+    resultsSection.classList.add('hidden');
 
+    resultsList.innerHTML = '';
 
-if(
-!searchInput ||
-!resultsSection ||
-!resultsList ||
-!noResults
-)
+    return;
 
-return;
+  }
 
 
+  const matches =
+
+    searchableItems.filter(item =>
+
+      getSearchText(item).includes(query)
+
+    );
 
 
-const query =
-cleanText(
-searchInput.value
-);
+  resultsList.innerHTML = '';
 
 
+  matches.forEach(item => {
 
-if(!query){
+    const clone =
+      item.cloneNode(true) as HTMLElement;
 
+    resultsList.appendChild(clone);
 
-resultsSection.classList.add(
-'hidden'
-);
-
-
-return;
-
-}
+  });
 
 
+  noResults.classList.toggle(
+    'hidden',
+    matches.length > 0
+  );
 
 
-const matches =
-
-searchableItems.filter(
-(item)=>
-
-getSearchText(item)
-.includes(query)
-
-);
+  resultsSection.classList.remove('hidden');
 
 
+  resultsSection.scrollIntoView({
 
+    behavior: 'smooth',
 
-resultsList.innerHTML='';
+    block: 'start'
 
-
-
-matches.forEach(item=>{
-
-
-const clone =
-item.cloneNode(true)
-as HTMLElement;
-
-
-
-resultsList.appendChild(clone);
-
-
-
-});
-
-
-
-
-noResults.classList.toggle(
-'hidden',
-matches.length>0
-);
-
-
-
-resultsSection.classList.remove(
-'hidden'
-);
-
-
-
-resultsSection.scrollIntoView({
-
-behavior:'smooth',
-
-block:'start'
-
-});
-
-
+  });
 
 }
-
-
-
-
-
-
 
 
 searchButton?.addEventListener(
-
-'click',
-
-runSearch
-
+  'click',
+  runSearch
 );
-
-
-
-
-
 
 
 searchInput?.addEventListener(
+  'input',
+  () => {
 
-'input',
+    const query =
+      cleanText(searchInput.value);
 
-()=>{
+    showSuggestions(query);
 
-
-const query =
-cleanText(
-searchInput.value
+  }
 );
-
-
-
-showSuggestions(query);
-
-
-}
-
-);
-
-
-
-
-
 
 
 searchInput?.addEventListener(
+  'keydown',
+  (event) => {
 
-'keydown',
+    if (event.key === 'Enter') {
 
-(event)=>{
+      event.preventDefault();
 
+      runSearch();
 
-if(event.key==='Enter'){
+      suggestionsBox?.classList.add('hidden');
 
+    }
 
-event.preventDefault();
+    if (event.key === 'Escape') {
 
+      suggestionsBox?.classList.add('hidden');
 
-runSearch();
+    }
 
-
-if(suggestionsBox){
-
-suggestionsBox.classList.add(
-'hidden'
+  }
 );
-
-}
-
-
-}
-
-
-}
-
-);
-
-
-
-
-
 
 
 document.addEventListener(
+  'click',
+  (event) => {
 
-'click',
+    const target =
+      event.target as HTMLElement;
 
-(event)=>{
+    if (!target.closest('.search-wrapper')) {
 
+      suggestionsBox?.classList.add('hidden');
 
-const target =
-event.target as HTMLElement;
+    }
 
-
-
-if(
-!target.closest('.search-wrapper')
-)
-
-{
-
-suggestionsBox?.classList.add(
-'hidden'
+  }
 );
-
-}
-
-
-
-}
-
-);
-
 
 </script>
+
+
+<style>
+
+/* SEARCH SUGGESTIONS */
+
+.search-wrapper {
+  position: relative;
+}
+
+.search-suggestions {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+
+  z-index: 100;
+
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+
+  box-shadow: 0 12px 30px rgba(15,23,42,.12);
+
+  overflow: hidden;
+  text-align: left;
+}
+
+.search-suggestions.hidden {
+  display: none;
+}
+
+.suggestion-item {
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 100%;
+
+  padding: 13px 18px;
+
+  color: #172033;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  border: none;
+  background: transparent;
+
+  text-align: left;
+
+}
+
+.suggestion-item:hover {
+
+  background: #eff6ff;
+  color: #2563eb;
+
+}
+
+.suggestion-type {
+
+  color: #94a3b8;
+  font-size: 11px;
+  text-transform: uppercase;
+
+}
+
+</style>
+
+</Layout>
