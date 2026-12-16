@@ -1,0 +1,356 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+
+const { slug } = Astro.params;
+
+
+if (!slug) {
+  return Astro.redirect('/guides');
+}
+
+
+
+const article = await env.DB.prepare(`
+  SELECT
+    title,
+    slug,
+    excerpt,
+    content,
+    cover_image_url,
+    seo_title,
+    meta_description,
+    published_at
+  FROM articles
+  WHERE
+    slug = ?
+    AND type = 'guides'
+    AND is_published = 1
+  LIMIT 1
+`)
+.bind(slug)
+.first();
+
+
+
+if (!article) {
+  return Astro.redirect('/404');
+}
+
+
+
+const pageTitle =
+  article.seo_title || article.title;
+
+
+
+const pageDescription =
+  article.meta_description ||
+  article.excerpt ||
+  '';
+
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+>
+
+
+<section class="guides-article">
+
+  <div class="container">
+
+
+    <nav class="breadcrumb">
+
+      <a href="/">
+        Home
+      </a>
+
+      <span>
+        /
+      </span>
+
+      <a href="/guides">
+        Guides
+      </a>
+
+      <span>
+        /
+      </span>
+
+      <span>
+        {article.title}
+      </span>
+
+    </nav>
+
+
+
+    <h1>
+      {article.title}
+    </h1>
+
+
+
+    {
+      article.cover_image_url && (
+
+        <img
+          src={article.cover_image_url}
+          alt={article.title}
+          class="article-cover"
+          loading="eager"
+        />
+
+      )
+    }
+
+
+
+    {
+      article.excerpt && (
+
+        <p class="article-excerpt">
+          {article.excerpt}
+        </p>
+
+      )
+    }
+
+
+
+    <article
+      class="article-content"
+      set:html={article.content}
+    />
+
+
+  </div>
+
+
+</section>
+
+
+</Layout>
+
+
+
+<style>
+
+.guides-article {
+
+  max-width:900px;
+  margin:0 auto;
+  padding:48px 24px 80px;
+
+}
+
+
+
+.container {
+
+  width:100%;
+
+}
+
+
+
+.breadcrumb {
+
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:20px;
+  font-size:14px;
+  color:#64748b;
+
+}
+
+
+
+.breadcrumb a {
+
+  color:#2563eb;
+  text-decoration:none;
+
+}
+
+
+
+.breadcrumb a:hover {
+
+  text-decoration:underline;
+
+}
+
+
+
+.guides-article h1 {
+
+  font-size:clamp(
+    2rem,
+    5vw,
+    3rem
+  );
+
+  line-height:1.2;
+
+  margin-bottom:24px;
+
+  color:#0f172a;
+
+}
+
+
+
+.article-cover {
+
+  width:100%;
+
+  border-radius:16px;
+
+  margin-bottom:32px;
+
+  display:block;
+
+}
+
+
+
+.article-excerpt {
+
+  font-size:1.15rem;
+
+  line-height:1.8;
+
+  color:#475569;
+
+  margin-bottom:32px;
+
+}
+
+
+
+.article-content {
+
+  color:#334155;
+
+  line-height:1.9;
+
+  font-size:1.05rem;
+
+}
+
+
+
+.article-content h2,
+.article-content h3 {
+
+  margin-top:48px;
+
+  margin-bottom:20px;
+
+  color:#0f172a;
+
+}
+
+
+
+.article-content p {
+
+  margin-bottom:20px;
+
+}
+
+
+
+.article-content ul,
+.article-content ol {
+
+  margin:20px 0;
+
+  padding-left:24px;
+
+}
+
+
+
+.article-content li {
+
+  margin-bottom:10px;
+
+}
+
+
+
+.article-content img {
+
+  max-width:100%;
+
+  border-radius:12px;
+
+  margin:24px 0;
+
+}
+
+
+
+.article-content table {
+
+  width:100%;
+
+  border-collapse:collapse;
+
+  margin:32px 0;
+
+}
+
+
+
+.article-content th,
+.article-content td {
+
+  border:1px solid #e2e8f0;
+
+  padding:12px;
+
+  text-align:left;
+
+}
+
+
+
+.article-content th {
+
+  background:#f8fafc;
+
+}
+
+
+
+@media(max-width:768px){
+
+
+.guides-article {
+
+  padding:32px 20px 60px;
+
+}
+
+
+
+.guides-article h1 {
+
+  font-size:2rem;
+
+}
+
+
+}
+
+</style>
