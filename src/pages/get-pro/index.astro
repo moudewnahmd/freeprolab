@@ -240,36 +240,20 @@ const totalSoftware = software.length;
 
   function filterCards() {
 
-  const search =
-    searchInput?.value.trim().toLowerCase() ?? '';
-
-
   filteredCards = cards.filter((card) => {
 
-    const matchesCategory =
+    return (
       selectedCategory === 'all' ||
-      card.dataset.category === selectedCategory;
-
-
-    const searchableText =
-      `${card.dataset.name ?? ''} ${card.dataset.description ?? ''}`;
-
-
-    const matchesSearch =
-      searchableText.includes(search);
-
-
-    return matchesCategory && matchesSearch;
+      card.dataset.category === selectedCategory
+    );
 
   });
-
 
   currentPage = 1;
 
   renderCards();
 
 }
-
 
 function showSelectedSoftware(card) {
 
