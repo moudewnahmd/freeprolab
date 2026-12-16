@@ -532,3 +532,35 @@ Read article
   renderPage();
 
 </script>
+<nav
+  class="pagination"
+  id="pagination"
+  aria-label="Article pagination"
+  hidden={totalArticles <= PAGE_SIZE}
+>
+
+  <button type="button" id="previous-page" disabled>
+    Previous
+  </button>
+
+
+  <div id="page-numbers"></div>
+
+
+  <button type="button" id="next-page">
+    Next
+  </button>
+
+</nav>
+        </>
+
+      )
+
+}
+
+</section>
+
+
+</main>
+
+</Layout>
