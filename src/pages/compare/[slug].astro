@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import { env } from 'cloudflare:workers';
 
 export const prerender = false;
-
+ 
 const { slug } = Astro.params;
 
 if (!slug) {
