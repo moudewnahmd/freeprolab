@@ -153,17 +153,21 @@ const currentPath = Astro.url.pathname;
 			
 
 			function applyTheme(theme) {
-				document.documentElement.dataset.theme = theme;
-				localStorage.setItem('freeprolab-theme', theme);
+	document.documentElement.dataset.theme = theme;
+	localStorage.setItem('freeprolab-theme', theme);
 
-				if (themeIcon && themeButton) {
-					themeIcon.textContent = theme === 'dark' ? '☀' : '☾';
-					themeButton.setAttribute(
-						'aria-label',
-						theme === 'dark' ? 'Enable light mode' : 'Enable dark mode'
-					);
-				}
-			}
+	if (themeIcon && themeButton) {
+		if (theme === 'dark') {
+			themeIcon.textContent = '☀️';
+			themeButton.title = 'Light mode';
+			themeButton.setAttribute('aria-label', 'Light mode');
+		} else {
+			themeIcon.textContent = '🌙';
+			themeButton.title = 'Dark mode';
+			themeButton.setAttribute('aria-label', 'Dark mode');
+		}
+	}
+}
 
 			const savedTheme = localStorage.getItem('freeprolab-theme');
 			applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
