@@ -1,0 +1,334 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+type Article = {
+  id:number;
+  title:string;
+  slug:string;
+  excerpt:string | null;
+  cover_image_url:string | null;
+  published_at:string | null;
+  created_at:string;
+  updated_at:string;
+};
+
+
+const PAGE_SIZE = 12;
+
+
+let articles:Article[] = [];
+let databaseError = false;
+
+
+
+try {
+
+
+const result = await env.DB.prepare(`
+SELECT
+  a.id,
+  a.title,
+  a.slug,
+  a.excerpt,
+  a.cover_image_url,
+  a.published_at,
+  a.created_at,
+  a.updated_at
+
+FROM articles a
+
+WHERE
+  a.type = 'guides'
+  AND a.is_published = 1
+
+ORDER BY
+  COALESCE(
+    a.published_at,
+    a.updated_at,
+    a.created_at
+  ) DESC,
+  a.id DESC
+
+`).all<Article>();
+
+
+articles = result.results ?? [];
+
+
+}
+catch(error){
+
+console.error(
+'Guides database error:',
+error
+);
+
+databaseError = true;
+
+}
+
+
+
+const totalArticles = articles.length;
+
+
+
+function formatDate(value:string|null){
+
+if(!value) return '';
+
+const date = new Date(
+value.replace(' ','T') +
+(value.includes('Z') ? '' : 'Z')
+);
+
+
+if(Number.isNaN(date.getTime()))
+return '';
+
+
+
+return new Intl.DateTimeFormat(
+'en-US',
+{
+year:'numeric',
+month:'long',
+day:'numeric'
+}
+).format(date);
+
+
+}
+
+---
+
+
+<Layout
+title="Guides and Tutorials – FreeProLab"
+description="Explore helpful guides, tutorials and useful tips about software, websites and online tools."
+>
+
+
+<main class="guides-page">
+
+
+<header class="page-header">
+
+<div class="header-inner">
+
+
+<span class="eyebrow">
+FREEPROLAB / GUIDES
+</span>
+
+
+<h1>
+Helpful Guides and Tutorials
+</h1>
+
+
+<p>
+Explore detailed guides, tutorials and useful tips
+to discover better software, websites and online tools.
+</p>
+
+
+</div>
+
+</header>
+
+
+
+<section class="articles-section">
+
+
+<div class="section-heading">
+
+
+<div>
+
+<span class="section-label">
+OUR LATEST GUIDES
+</span>
+
+
+<h2>
+Explore Guides
+</h2>
+
+
+<p>
+Practical guides and tutorials to help you learn
+and make better decisions.
+</p>
+
+
+</div>
+
+
+<span class="article-total">
+
+{totalArticles}
+{totalArticles === 1 ? 'article':'articles'}
+
+</span>
+
+
+</div>
+
+
+
+{
+databaseError ? (
+
+<div class="message-state">
+
+<h2>
+Articles are temporarily unavailable
+</h2>
+
+<p>
+Please try again later.
+</p>
+
+</div>
+
+
+) : totalArticles === 0 ? (
+
+
+<div class="message-state">
+
+<h2>
+New guides are coming soon
+</h2>
+
+<p>
+We are preparing useful tutorials and guides.
+</p>
+
+</div>
+
+
+) : (
+
+
+<div class="articles-list">
+
+
+{
+articles.map((article,index)=>(
+
+
+<article
+class="article-item"
+hidden={index >= PAGE_SIZE}
+>
+
+
+<a
+href={`/guides/${article.slug}`}
+class="article-image-link"
+>
+
+
+{
+article.cover_image_url ? (
+
+<img
+src={article.cover_image_url}
+alt={article.title}
+class="article-image"
+/>
+
+) : (
+
+<div class="article-image-placeholder">
+FreeProLab
+</div>
+
+)
+
+}
+
+
+</a>
+
+
+
+<div class="article-details">
+
+
+<div class="article-meta">
+
+<time>
+{formatDate(
+article.published_at ||
+article.created_at
+)}
+</time>
+
+</div>
+
+
+
+<h2>
+
+<a href={`/guides/${article.slug}`}>
+
+{article.title}
+
+</a>
+
+</h2>
+
+
+
+<p class="article-excerpt">
+
+{
+article.excerpt ||
+'Discover useful guides and tutorials.'
+}
+
+</p>
+
+
+
+<a
+href={`/guides/${article.slug}`}
+class="read-link"
+>
+Read article →
+</a>
+
+
+</div>
+
+
+</article>
+
+
+))
+
+}
+
+
+</div>
+
+
+)
+
+}
+
+
+</section>
+
+
+</main>
+
+
+</Layout>
