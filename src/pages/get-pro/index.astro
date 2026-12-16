@@ -204,12 +204,13 @@ const totalSoftware = software.length;
           <div class="software-grid" id="software-grid">
             {software.map((item, index) => (
               <div
-                class="software-card-wrapper"
-                data-name={item.name.toLowerCase()}
-                data-description={(item.short_description ?? '').toLowerCase()}
-                data-category={String(item.category_id ?? '')}
-                hidden={index >= PAGE_SIZE}
-              >
+  class="software-card-wrapper"
+  data-name={item.name.toLowerCase()}
+  data-slug={item.slug}
+  data-description={(item.short_description ?? '').toLowerCase()}
+  data-category={String(item.category_id ?? '')}
+  hidden={index >= PAGE_SIZE}
+>
                 <SoftwareCard {...item} />
               </div>
             ))}
