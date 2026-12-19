@@ -1555,18 +1555,18 @@ async function handleArticleFileImport(event){
 
  if(article.title){
 
-   fields.title.value =
-   article.title;
+  document.querySelector('#field-title').value =
+  article.title;
 
- }
-
-
- fields.excerpt.value =
- article.excerpt;
+}
 
 
- fields.content.value =
- article.content;
+document.querySelector('#field-excerpt').value =
+article.excerpt;
+
+
+document.querySelector('#field-content').value =
+article.content;
 
 
 
