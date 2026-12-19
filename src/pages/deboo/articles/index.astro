@@ -2673,6 +2673,238 @@ break;
 });
 
 });
+/* ==========================================
+   IMAGE MODAL ACTIONS
+========================================== */
+
+const imageModal =
+document.querySelector('#image-editor-modal');
+
+
+document
+.querySelector('#cancel-image')
+?.addEventListener('click',()=>{
+
+  imageModal.classList.add('hidden');
+
+});
+
+
+
+document
+.querySelector('#insert-image')
+?.addEventListener('click',()=>{
+
+
+const url =
+document.querySelector('#editor-image-url').value.trim();
+
+
+const alt =
+document.querySelector('#editor-image-alt').value.trim();
+
+
+const caption =
+document.querySelector('#editor-image-caption').value.trim();
+
+
+
+if(!url){
+ alert('Image URL required');
+ return;
+}
+
+
+
+let markdown = `
+
+![${alt}](${url})
+
+`;
+
+
+
+if(caption){
+
+markdown += `
+
+*${caption}*
+
+`;
+
+}
+
+
+
+insertAtSavedSelection(markdown);
+
+
+
+imageModal.classList.add('hidden');
+
+
+});
+
+
+
+
+/* ==========================================
+   YOUTUBE MODAL ACTIONS
+========================================== */
+
+
+const youtubeModal =
+document.querySelector('#youtube-editor-modal');
+
+
+
+document
+.querySelector('#cancel-youtube')
+?.addEventListener('click',()=>{
+
+
+youtubeModal.classList.add('hidden');
+
+
+});
+
+
+
+
+document
+.querySelector('#insert-youtube')
+?.addEventListener('click',()=>{
+
+
+const url =
+document.querySelector('#editor-youtube-url')
+.value.trim();
+
+
+
+if(!url){
+
+alert('YouTube URL required');
+
+return;
+
+}
+
+
+
+const markdown = `
+
+<iframe 
+src="${url}"
+width="100%"
+height="400"
+frameborder="0"
+allowfullscreen>
+</iframe>
+
+`;
+
+
+
+insertAtSavedSelection(markdown);
+
+
+
+youtubeModal.classList.add('hidden');
+
+
+});
+
+
+
+
+/* ==========================================
+   CTA MODAL ACTIONS
+========================================== */
+
+
+const ctaModal =
+document.querySelector('#cta-modal');
+
+
+
+document
+.querySelector('#cancel-cta')
+?.addEventListener('click',()=>{
+
+
+ctaModal.classList.add('hidden');
+
+
+});
+
+
+
+
+
+document
+.querySelector('#insert-cta-confirm')
+?.addEventListener('click',()=>{
+
+
+const title =
+document.querySelector('#cta-title')
+.value.trim();
+
+
+
+const url =
+document.querySelector('#cta-url')
+.value.trim();
+
+
+
+const color =
+document.querySelector('#cta-color')
+.value;
+
+
+
+if(!title || !url){
+
+alert('Title and URL required');
+
+return;
+
+}
+
+
+
+const markdown = `
+
+
+<div class="article-button">
+
+<a 
+href="${url}"
+target="_blank"
+rel="noopener noreferrer"
+style="background:${color}">
+
+${title}
+
+</a>
+
+</div>
+
+
+`;
+
+
+
+insertAtSavedSelection(markdown);
+
+
+
+ctaModal.classList.add('hidden');
+
+
+});
 </script>
 
 <style>
