@@ -2497,6 +2497,182 @@ renderMarkdown(
   `;
 
 }
+/* ==========================================
+   TOOLBAR BUTTON ACTIONS
+========================================== */
+
+function insertMarkdown(text){
+
+  const editor =
+  document.querySelector('#field-content');
+
+  if(!editor) return;
+
+
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+
+
+  const before = editor.value.substring(0,start);
+  const after = editor.value.substring(end);
+
+
+  editor.value =
+  before + text + after;
+
+
+  editor.focus();
+
+
+  editor.selectionStart =
+  editor.selectionEnd =
+  start + text.length;
+
+
+  updatePreview();
+
+  if(typeof updateWordCount === "function"){
+    updateWordCount();
+  }
+
+}
+
+
+
+document
+.querySelectorAll('[data-editor-action]')
+.forEach(button=>{
+
+
+button.addEventListener(
+'click',
+()=>{
+
+
+const action =
+button.dataset.editorAction;
+
+
+
+switch(action){
+
+
+case "h2":
+
+insertMarkdown(
+"\n## Heading 2\n"
+);
+
+break;
+
+
+
+case "h3":
+
+insertMarkdown(
+"\n### Heading 3\n"
+);
+
+break;
+
+
+
+case "bold":
+
+insertMarkdown(
+"**bold text**"
+);
+
+break;
+
+
+
+case "italic":
+
+insertMarkdown(
+"*italic text*"
+);
+
+break;
+
+
+
+case "ul":
+
+insertMarkdown(
+"\n- List item\n- List item\n"
+);
+
+break;
+
+
+
+case "quote":
+
+insertMarkdown(
+"\n> Quote text\n"
+);
+
+break;
+
+
+
+case "table":
+
+insertMarkdown(
+`
+| Column 1 | Column 2 |
+|---|---|
+| Text | Text |
+
+`
+);
+
+break;
+
+
+
+case "code":
+
+insertMarkdown(
+`
+\`\`\`
+code here
+\`\`\`
+
+`
+);
+
+break;
+
+
+
+case "image":
+
+document
+.querySelector('#image-editor-modal')
+?.classList.remove('hidden');
+
+break;
+
+
+
+case "youtube":
+
+document
+.querySelector('#youtube-editor-modal')
+?.classList.remove('hidden');
+
+break;
+
+
+
+}
+
+
+});
+
+});
 </script>
 
 <style>
