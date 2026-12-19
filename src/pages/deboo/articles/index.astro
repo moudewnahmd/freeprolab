@@ -1416,6 +1416,44 @@ Save Article
 
 </div>
 <script>
+const addArticleButton =
+document.querySelector('#add-article');
+
+const emptyAddButton =
+document.querySelector('#empty-add');
+
+const articleModal =
+document.querySelector('#article-modal');
+
+
+function openArticleModal(){
+
+  if(!articleModal) return;
+
+  articleModal.classList.remove('hidden');
+  articleModal.classList.add('flex');
+
+}
+
+
+if(addArticleButton){
+
+ addArticleButton.addEventListener(
+   'click',
+   openArticleModal
+ );
+
+}
+
+
+if(emptyAddButton){
+
+ emptyAddButton.addEventListener(
+   'click',
+   openArticleModal
+ );
+
+}
 /* ==========================================
    ARTICLE IMPORT SYSTEM (MARKDOWN / TXT)
 ========================================== */
