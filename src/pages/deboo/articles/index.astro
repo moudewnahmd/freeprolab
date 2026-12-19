@@ -2307,7 +2307,36 @@ function renderMarkdown(source) {
 
     }
 
+    // Markdown Table
 
+if(line.startsWith("|") && line.endsWith("|")){
+
+  closeParagraph();
+  closeList();
+
+  const cells = line
+    .split("|")
+    .slice(1,-1)
+    .map(cell => cell.trim());
+
+
+  // Ignore separator row
+  if(cells.every(cell => /^-+$/.test(cell))){
+    continue;
+  }
+
+
+  output.push(`
+    <table>
+      <tr>
+        ${cells.map(cell => `<td>${renderInline(cell)}</td>`).join("")}
+      </tr>
+    </table>
+  `);
+
+  continue;
+
+}
 
 
 
