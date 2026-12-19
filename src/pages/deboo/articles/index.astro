@@ -1707,7 +1707,22 @@ createArticleImportButton();
 /* ==========================================
    CUSTOM BUTTON TOOLBAR
 ========================================== */
+/* ==========================================
+   CUSTOM BUTTON RENDER SUPPORT
+========================================== */
 
+function renderButtonBlocks(html){
+
+  return html.replace(
+    /<div class="article-button">([\s\S]*?)<\/div>/g,
+    `
+    <div class="article-button-preview">
+      $1
+    </div>
+    `
+  );
+
+}
 
 function openButtonModal(){
 
