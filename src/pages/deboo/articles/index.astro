@@ -2256,3 +2256,130 @@ function renderMarkdown(source) {
   return html;
 
 }
+/* ==========================================
+   ARTICLE PREVIEW UPDATE
+========================================== */
+
+function updatePreview(){
+
+  const preview =
+  document.querySelector('#article-preview');
+
+
+  if(!preview) return;
+
+
+  const html =
+  renderMarkdown(
+    fields.content.value
+  );
+
+
+  preview.innerHTML = `
+
+  <style>
+
+  .preview-content{
+    font-family:Arial,sans-serif;
+    color:#374151;
+    line-height:1.8;
+    padding:28px;
+  }
+
+
+  .preview-content h1,
+  .preview-content h2,
+  .preview-content h3,
+  .preview-content h4{
+    color:#111827;
+    margin:30px 0 15px;
+    font-weight:700;
+  }
+
+
+  .preview-content p{
+    margin-bottom:20px;
+  }
+
+
+  .preview-content a{
+    color:#2563eb;
+  }
+
+
+  .article-button-preview a{
+    display:inline-block;
+    padding:12px 22px;
+    border-radius:10px;
+    color:white;
+    text-decoration:none;
+    font-weight:600;
+    margin:15px 0;
+  }
+
+
+  .preview-content img{
+    max-width:100%;
+    border-radius:12px;
+  }
+
+
+  .preview-content table{
+    width:100%;
+    border-collapse:collapse;
+    margin:25px 0;
+  }
+
+
+  .preview-content th,
+  .preview-content td{
+
+    border:1px solid #e5e7eb;
+    padding:12px;
+
+  }
+
+
+  .preview-content th{
+
+    background:#f1f5f9;
+
+  }
+
+
+  .preview-content blockquote{
+
+    border-left:4px solid #2563eb;
+    padding-left:20px;
+    color:#475569;
+    margin:20px 0;
+
+  }
+
+
+  pre{
+
+    background:#0f172a;
+    color:white;
+    padding:20px;
+    border-radius:12px;
+    overflow:auto;
+
+  }
+
+
+  </style>
+
+
+  <div class="preview-content">
+
+  ${
+    html ||
+    '<p>Your article preview will appear here.</p>'
+  }
+
+  </div>
+
+  `;
+
+}
