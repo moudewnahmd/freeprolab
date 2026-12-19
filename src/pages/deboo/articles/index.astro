@@ -2674,6 +2674,92 @@ break;
 
 });
 /* ==========================================
+   SAVE / INSERT EDITOR POSITION
+========================================== */
+
+let savedSelection = null;
+
+
+function saveEditorSelection(){
+
+  const editor =
+  document.querySelector('#field-content');
+
+
+  if(!editor) return;
+
+
+  savedSelection = {
+    start: editor.selectionStart,
+    end: editor.selectionEnd
+  };
+
+}
+
+
+
+
+function insertAtSavedSelection(text){
+
+
+  const editor =
+  document.querySelector('#field-content');
+
+
+  if(!editor) return;
+
+
+
+  if(!savedSelection){
+
+    editor.value += text;
+
+  }
+  else{
+
+
+    const before =
+    editor.value.substring(
+      0,
+      savedSelection.start
+    );
+
+
+    const after =
+    editor.value.substring(
+      savedSelection.end
+    );
+
+
+    editor.value =
+    before + text + after;
+
+
+  }
+
+
+
+  editor.focus();
+
+
+
+  if(typeof updatePreview === "function"){
+
+    updatePreview();
+
+  }
+
+
+
+  if(typeof updateWordCount === "function"){
+
+    updateWordCount();
+
+  }
+
+
+}
+/* ==========================================
    IMAGE MODAL ACTIONS
 ========================================== */
 
