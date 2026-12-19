@@ -1434,7 +1434,30 @@ function openArticleModal(){
   articleModal.classList.add('flex');
 
 }
+function closeArticleModal(){
 
+ if(!articleModal) return;
+
+ articleModal.classList.add('hidden');
+ articleModal.classList.remove('flex');
+
+}
+
+
+document
+.querySelector('#close-modal')
+?.addEventListener(
+'click',
+closeArticleModal
+);
+
+
+document
+.querySelector('#cancel-modal')
+?.addEventListener(
+'click',
+closeArticleModal
+);
 
 if(addArticleButton){
 
