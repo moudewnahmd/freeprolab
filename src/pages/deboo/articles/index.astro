@@ -3086,36 +3086,7 @@ ctaModal.classList.add('hidden');
 .editor-btn:hover {
   background:#334155;
 }
-function closeArticleModal(){
 
-  const modal = document.querySelector('#article-modal');
-
-  if(!modal) return;
-
-  modal.classList.add('hidden');
-  modal.classList.remove('flex');
-
-}
-
-
-document.addEventListener('DOMContentLoaded', () => {
-
-  document
-  .querySelector('#close-modal')
-  ?.addEventListener(
-    'click',
-    closeArticleModal
-  );
-
-
-  document
-  .querySelector('#cancel-modal')
-  ?.addEventListener(
-    'click',
-    closeArticleModal
-  );
-
-});
 .preview-content table{
   width:100%;
   border-collapse:collapse;
