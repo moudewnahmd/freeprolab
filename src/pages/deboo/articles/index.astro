@@ -3088,28 +3088,34 @@ ctaModal.classList.add('hidden');
 }
 function closeArticleModal(){
 
- if(!articleModal) return;
+  const modal = document.querySelector('#article-modal');
 
- articleModal.classList.add('hidden');
- articleModal.classList.remove('flex');
+  if(!modal) return;
+
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
 
 }
 
 
-document
-.querySelector('#close-modal')
-?.addEventListener(
-'click',
-closeArticleModal
-);
+document.addEventListener('DOMContentLoaded', () => {
+
+  document
+  .querySelector('#close-modal')
+  ?.addEventListener(
+    'click',
+    closeArticleModal
+  );
 
 
-document
-.querySelector('#cancel-modal')
-?.addEventListener(
-'click',
-closeArticleModal
-);
+  document
+  .querySelector('#cancel-modal')
+  ?.addEventListener(
+    'click',
+    closeArticleModal
+  );
+
+});
 .preview-content table{
   width:100%;
   border-collapse:collapse;
