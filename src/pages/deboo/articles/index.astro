@@ -2336,19 +2336,9 @@ function renderMarkdown(source) {
 
 
 
-  // Add custom buttons
+    // Add custom buttons
 
-  html =
-  html.replace(
-  /<div class="article-button">([\s\S]*?)<\/div>/g,
-
-  `
-  <div class="article-button-preview">
-  $1
-  </div>
-  `
-  );
-
+  html = renderButtonBlocks(html);
 
 
   return html;
