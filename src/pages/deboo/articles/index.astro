@@ -2256,6 +2256,32 @@ function renderMarkdown(source) {
   return html;
 
 }
+
+/* ==========================================
+   LIVE ARTICLE PREVIEW UPDATE
+========================================== */
+
+const previewContentField =
+document.querySelector('#field-content');
+
+
+if(previewContentField){
+
+  previewContentField.addEventListener(
+    'input',
+    () => {
+
+      updatePreview();
+
+      if(typeof updateWordCount === "function"){
+        updateWordCount();
+      }
+
+    }
+  );
+
+}
+
 /* ==========================================
    ARTICLE PREVIEW UPDATE
 ========================================== */
